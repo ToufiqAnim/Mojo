@@ -18,6 +18,22 @@ const MainLayout = () => {
     if (!settings) fetchSettings();
   }, [settings, fetchSettings]);
 
+  useEffect(() => {
+    let last = Date.now();
+    const refresh = () => {
+      if (document.visibilityState === 'visible' && Date.now() - last > 30_000) {
+        last = Date.now();
+        fetchSettings();
+      }
+    };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [fetchSettings]);
+
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />

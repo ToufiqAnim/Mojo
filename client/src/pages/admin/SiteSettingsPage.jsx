@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { settingsApi } from '@/api/settingsApi';
+import { useSettingsStore } from '@/stores/settingsStore';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
@@ -33,7 +34,8 @@ const SiteSettingsPage = () => {
     e.preventDefault();
     setSaving(true);
     try {
-      await settingsApi.update(settings);
+      const res = await settingsApi.update(settings);
+      useSettingsStore.setState({ settings: res.data?.settings || settings });
       toast.success('Settings saved');
     } catch (err) {
       toast.error(err.message || 'Save failed');
