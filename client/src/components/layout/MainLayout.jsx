@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
+import { Suspense } from 'react';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 import Navbar from './Header/Navbar';
 import Footer from './Footer/Footer';
 import { useScrollTop } from '@/hooks/useScrollTop';
@@ -19,7 +21,9 @@ const MainLayout = () => {
     <div className="flex flex-col min-h-screen">
       <Navbar />
       <main className="flex-1">
-        <Outlet />
+        <Suspense fallback={<LoadingSpinner />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
     </div>

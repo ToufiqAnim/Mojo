@@ -1,4 +1,6 @@
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
+import { Suspense } from 'react';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { User, MapPin, Package, LogOut } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import Breadcrumb from '@/components/common/Breadcrumb';
@@ -75,7 +77,9 @@ const AccountLayout = () => {
 
         {/* Content */}
         <div className="lg:col-span-3">
+          <Suspense fallback={<LoadingSpinner />}>
           <Outlet />
+        </Suspense>
         </div>
       </div>
     </div>

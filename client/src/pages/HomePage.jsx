@@ -77,6 +77,7 @@ const HomePage = () => {
               muted
               playsInline
               preload="auto"
+              poster="/videos/mojo-hero-poster.webp"
               className="
                 absolute
                 top-1/2 left-1/2
@@ -91,8 +92,10 @@ const HomePage = () => {
             </video>
 
             <img
-              src="/images/canada-landmark.png"
+              src="/images/canada-landmark.webp"
               alt="Mojo hero fallback"
+              loading="lazy"
+              decoding="async"
               className="
                 hidden
                 w-full h-full object-cover
@@ -263,7 +266,7 @@ const HomePage = () => {
             />
 
             <motion.img
-              src="/images/mojo-soft-drink.png"
+              src="/images/mojo-soft-drink.webp"
               alt="Mojo bottle"
               className="hidden lg:block absolute bottom-10 left-[15%] lg:left-[6%] w-[160px] sm:w-[200px] lg:w-[320px] object-contain z-20 drop-shadow-[0_20px_40px_rgba(0,0,0,0.4)]"
               {...bottleFloat}
@@ -307,9 +310,9 @@ const HomePage = () => {
 <section className="bg-gradient-to-b from-[#050505] to-[#0a0a0a] overflow-visible pb-20 pt-12 relative z-30">
   <div className="flex justify-center items-end gap-2 sm:gap-6 lg:gap-10 max-w-7xl mx-auto px-4 -mt-12 sm:-mt-24 lg:-mt-32">
     {[
-      { src: "/images/product-naga.png",    rotate: -8, y: 30, scale: 0.9, z: 1 },
-      { src: "/images/product-zero.png",    rotate:  0, y:  0, scale: 1.1, z: 5 },
-      { src: "/images/product-classic.png", rotate:  8, y: 30, scale: 0.9, z: 1 },
+      { src: "/images/product-naga.webp",    rotate: -8, y: 30, scale: 0.9, z: 1 },
+      { src: "/images/product-zero.webp",    rotate:  0, y:  0, scale: 1.1, z: 5 },
+      { src: "/images/product-classic.webp", rotate:  8, y: 30, scale: 0.9, z: 1 },
     ].map((card, i) => (
       <motion.div
         key={i}
@@ -323,6 +326,8 @@ const HomePage = () => {
           <img
             src={card.src}
             alt="Mojo product"
+            loading="lazy"
+            decoding="async"
             className="h-full w-auto object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)] transition-all duration-500 group-hover:drop-shadow-[0_30px_50px_rgba(196,33,40,0.3)]"
           />
         </div>

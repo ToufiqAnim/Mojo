@@ -1,4 +1,6 @@
 import { Outlet, NavLink, Link } from 'react-router-dom';
+import { Suspense } from 'react';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
 import {
   LayoutDashboard, Package, Tag, ShoppingCart, Users,
   Settings, FileText, Mail, ArrowLeft, Menu, X, MessageCircle,
@@ -116,7 +118,9 @@ const AdminLayout = () => {
 
         {/* Page content */}
         <main className="p-4 sm:p-6 lg:p-8">
+          <Suspense fallback={<LoadingSpinner />}>
           <Outlet />
+        </Suspense>
         </main>
       </div>
     </div>
