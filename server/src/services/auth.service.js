@@ -12,7 +12,7 @@ class AuthService {
 
     let user;
     try {
-      user = await User.create({ name, email, password });
+      user = await User.create({ name, email, password, termsAcceptedAt: new Date() });
     } catch (err) {
       if (err.code === 11000) {
         throw AppError.conflict('An account with this email already exists');

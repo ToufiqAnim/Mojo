@@ -9,12 +9,13 @@ import toast from 'react-hot-toast';
 const RegisterPage = () => {
   const navigate = useNavigate();
   const register = useAuthStore((s) => s.register);
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '', acceptTerms: false });
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, type, checked, value } = e.target;
+    setForm({ ...form, [name]: type === 'checkbox' ? checked : value });
     setErrors({ ...errors, [e.target.name]: '' });
   };
 
@@ -27,6 +28,7 @@ const RegisterPage = () => {
     else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(form.password))
       errs.password = 'Must contain uppercase, lowercase, and number';
     if (form.password !== form.confirmPassword) errs.confirmPassword = 'Passwords do not match';
+    if (!form.acceptTerms) errs.acceptTerms = 'Please accept the Terms & Conditions and Privacy Policy';
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -37,7 +39,7 @@ const RegisterPage = () => {
 
     setLoading(true);
     try {
-      await register({ name: form.name, email: form.email, password: form.password });
+      await register({ name: form.name, email: form.email, password: form.password, acceptTerms: true });
       toast.success('Account created successfully!');
       navigate('/');
     } catch (err) {
@@ -112,6 +114,25 @@ const RegisterPage = () => {
               placeholder="Repeat password"
               autoComplete="new-password"
             />
+
+            <div>
+              <label className="flex items-start gap-2.5 text-sm text-mojo-gray-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="acceptTerms"
+                  checked={form.acceptTerms}
+                  onChange={handleChange}
+                  className="mt-1 accent-mojo-red shrink-0"
+                />
+                <span>
+                  I agree to the{' '}
+                  <Link to="/terms-and-conditions" target="_blank" className="text-mojo-red hover:underline">Terms &amp; Conditions</Link>
+                  {' '}and the{' '}
+                  <Link to="/privacy-policy" target="_blank" className="text-mojo-red hover:underline">Privacy Policy</Link>.
+                </span>
+              </label>
+              {errors.acceptTerms && <p className="mt-1 text-sm text-red-500">{errors.acceptTerms}</p>}
+            </div>
 
             <Button fullWidth size="lg" loading={loading} type="submit">
               Create Account

@@ -56,6 +56,7 @@ const userSchema = new mongoose.Schema(
       default: 'local',
     },
     isEmailVerified: { type: Boolean, default: false },
+    termsAcceptedAt: Date, // when the user accepted the Terms & Privacy Policy
     passwordResetToken: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },
     addresses: [addressSchema],

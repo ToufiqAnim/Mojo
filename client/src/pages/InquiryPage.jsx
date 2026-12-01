@@ -167,6 +167,10 @@ const InquiryPage = () => {
             <Button type="submit" fullWidth size="lg" loading={sending}>
               <MessageCircle className="w-5 h-5" /> Send inquiry on WhatsApp
             </Button>
+            <p className="text-xs text-mojo-gray-400 text-center leading-snug">
+              We use these details only to reply to your inquiry. Your message is sent through WhatsApp.{' '}
+              <Link to="/privacy-policy" className="underline hover:text-mojo-red">Privacy Policy</Link>
+            </p>
           </form>
         </div>
       </div>

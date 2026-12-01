@@ -1,6 +1,9 @@
 const { body } = require('express-validator');
 
 const registerValidator = [
+  body('acceptTerms')
+    .custom((v) => v === true || v === 'true')
+    .withMessage('You must accept the Terms & Conditions and Privacy Policy'),
   body('name')
     .trim()
     .notEmpty()

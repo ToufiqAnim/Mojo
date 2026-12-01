@@ -45,6 +45,7 @@ if (env.googleClientId && env.googleClientSecret) {
             authProvider: 'google',
             avatar: profile.photos?.[0]?.value,
             isEmailVerified: true,
+            termsAcceptedAt: new Date(), // login page tells users that continuing means accepting the Terms
           });
 
           done(null, user);

@@ -6,7 +6,8 @@ export const settingsApi = {
 };
 
 export const newsletterApi = {
-  subscribe: (email) => api.post('/newsletter/subscribe', { email }),
+  subscribe: (email, consent) => api.post('/newsletter/subscribe', { email, consent }),
+  unsubscribe: (token) => api.post('/newsletter/unsubscribe', { token }),
   getSubscribers: (params) => api.get('/newsletter/subscribers', { params }),
   deleteSubscriber: (id) => api.delete(`/newsletter/subscribers/${id}`),
 };

@@ -20,6 +20,7 @@ import RegisterPage from '@/pages/RegisterPage';
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
 import ResetPasswordPage from '@/pages/ResetPasswordPage';
 import StaticPage from '@/pages/StaticPage';
+import UnsubscribePage from '@/pages/UnsubscribePage';
 import NotFoundPage from '@/pages/NotFoundPage';
 
 // NOTE: Cart / Checkout / OrderConfirmation pages are kept in the codebase but
@@ -102,6 +103,8 @@ function App() {
                 <Route path="orders/:id" element={<OrderDetailPage />} />
               </Route>
             </Route>
+
+            <Route path="unsubscribe" element={<UnsubscribePage />} />
 
             {/* Static pages */}
             <Route path="about-us" element={<StaticPage slug="about-us" />} />

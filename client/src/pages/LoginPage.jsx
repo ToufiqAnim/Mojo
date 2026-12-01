@@ -123,6 +123,11 @@ const LoginPage = () => {
               </svg>
               Continue with Google
             </a>
+            <p className="text-xs text-center text-mojo-gray-400">
+              By continuing with Google you agree to our{' '}
+              <Link to="/terms-and-conditions" className="underline hover:text-mojo-red">Terms</Link> and{' '}
+              <Link to="/privacy-policy" className="underline hover:text-mojo-red">Privacy Policy</Link>.
+            </p>
           </form>
 
           <p className="text-center text-sm text-mojo-gray-500 mt-6">
