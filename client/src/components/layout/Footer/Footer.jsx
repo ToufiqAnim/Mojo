@@ -53,6 +53,7 @@ const Footer = () => {
                 { label: 'Shop', path: '/shop' },
                 { label: 'Inquiry List', path: '/inquiry' },
                 { label: 'About Us', path: '/about-us' },
+                { label: 'My Inquiries', path: '/account/inquiries' },
                 { label: 'My Account', path: '/account/profile' },
               ].map((link) => (
                 <li key={link.path}>

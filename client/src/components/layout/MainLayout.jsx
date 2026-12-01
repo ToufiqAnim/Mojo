@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import Navbar from './Header/Navbar';
 import Footer from './Footer/Footer';
+import FloatingContact from './FloatingContact';
 import { useScrollTop } from '@/hooks/useScrollTop';
 import { useSettingsStore } from '@/stores/settingsStore';
 
@@ -26,6 +27,7 @@ const MainLayout = () => {
         </Suspense>
       </main>
       <Footer />
+      <FloatingContact />
     </div>
   );
 };

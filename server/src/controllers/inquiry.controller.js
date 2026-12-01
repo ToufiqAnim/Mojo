@@ -217,3 +217,25 @@ exports.getInquiryStats = asyncHandler(async (req, res) => {
     },
   });
 });
+
+// Logged-in buyer: their own inquiries (never includes internal admin notes)
+exports.getMyInquiries = asyncHandler(async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 10));
+  const filter = { user: req.user._id };
+
+  const [inquiries, total] = await Promise.all([
+    Inquiry.find(filter)
+      .sort('-createdAt')
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .select('-adminNotes -user -__v'),
+    Inquiry.countDocuments(filter),
+  ]);
+
+  res.json({
+    success: true,
+    data: { inquiries },
+    pagination: { page, limit, total, pages: Math.ceil(total / limit) },
+  });
+});

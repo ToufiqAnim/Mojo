@@ -1,13 +1,14 @@
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { Suspense } from 'react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
-import { User, MapPin, Package, LogOut } from 'lucide-react';
+import { User, MapPin, MessageCircle, LogOut } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import Breadcrumb from '@/components/common/Breadcrumb';
 import { cn } from '@/utils/cn';
 
 const accountLinks = [
   { label: 'Profile', path: '/account/profile', icon: User },
+  { label: 'My Inquiries', path: '/account/inquiries', icon: MessageCircle },
   { label: 'Addresses', path: '/account/addresses', icon: MapPin },
 ];
 

@@ -74,8 +74,11 @@ const InquiryPage = () => {
             <MessageCircle className="w-5 h-5" /> Open WhatsApp again
           </Button>
         </a>
-        <div>
-          <Link to="/shop" className="text-sm text-mojo-red hover:underline">Continue browsing</Link>
+        <div className="flex items-center justify-center gap-4 text-sm">
+          {user && (
+            <Link to="/account/inquiries" className="text-mojo-red hover:underline">View my inquiries</Link>
+          )}
+          <Link to="/shop" className="text-mojo-red hover:underline">Continue browsing</Link>
         </div>
       </div>
     );

@@ -27,6 +27,7 @@ const UnsubscribePage = lazy(() => import('@/pages/UnsubscribePage'));
 const AccountLayout = lazy(() => import('@/components/layout/AccountLayout'));
 const ProfilePage = lazy(() => import('@/pages/account/ProfilePage'));
 const AddressesPage = lazy(() => import('@/pages/account/AddressesPage'));
+const MyInquiriesPage = lazy(() => import('@/pages/account/MyInquiriesPage'));
 
 // Admin
 const AdminLayout = lazy(() => import('@/components/layout/AdminLayout'));
@@ -92,6 +93,7 @@ function App() {
                 <Route path="account" element={<AccountLayout />}>
                   <Route index element={<ProfilePage />} />
                   <Route path="profile" element={<ProfilePage />} />
+                  <Route path="inquiries" element={<MyInquiriesPage />} />
                   <Route path="addresses" element={<AddressesPage />} />
                 </Route>
               </Route>
