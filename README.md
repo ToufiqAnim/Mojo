@@ -98,6 +98,21 @@ Create categories and products from the admin panel.
 | `npm run install:all` | Installs dependencies in the root, `server/` and `client/` |
 | `npm run build` | Builds the frontend into `client/dist` |
 | `npm start` | Starts the backend for production |
+| `npm test` | Runs the backend test suite |
+
+## Tests
+
+```bash
+npm test
+```
+
+About 80 automated backend tests (Node's built-in test runner, no extra packages) cover registration and login,
+session invalidation after a password change, rate limiting, inquiries (stock and minimum-order rules, admin
+management), the price-free public catalogue, newsletter consent and unsubscribe, and access control.
+
+The tests **never touch your real data**: each test file creates its own temporary `mojo-test-…` database on the
+server named in `MONGODB_URI` and deletes it afterwards (they refuse to run against any other database name).
+Your MongoDB user therefore needs permission to create and drop databases. No emails or third-party services are used.
 
 ## Project structure
 

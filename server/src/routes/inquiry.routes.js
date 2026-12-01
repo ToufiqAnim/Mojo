@@ -3,11 +3,13 @@ const rateLimit = require('express-rate-limit');
 const controller = require('../controllers/inquiry.controller');
 const { protect, optionalAuth } = require('../middleware/auth');
 const admin = require('../middleware/admin');
+const env = require('../config/env');
 
 // Public endpoint — limit spam
 const inquiryLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 20,
+  // Production: 20 per 15 min per IP. Relaxed in development like the other limiters.
+  limit: env.nodeEnv === 'development' ? 1000 : 20,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
