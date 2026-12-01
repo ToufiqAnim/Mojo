@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Truck, Shield, CreditCard, Sparkles } from 'lucide-react';
+import { ArrowRight, Truck, Shield, Sparkles, MessageCircle, Package } from 'lucide-react';
 
 import Button from '@/components/common/Button';
 import SEO from '@/components/common/SEO';
@@ -61,7 +61,7 @@ const HomePage = () => {
     <>
       <SEO
         title="Home"
-        description="Mojo Soft Drinks CANADA — The real alternative cola. Now shipping across the CANADA mainland. Browse our range of cola and lemon drinks."
+        description="Mojo Soft Drinks Canada — wholesale cartons of soft drinks, snacks and groceries. Browse the range and request a quote on WhatsApp."
       />
 
 {/* Hero Section - Background Banner Variant */}
@@ -295,7 +295,7 @@ const HomePage = () => {
                   whileTap={{ scale: 0.95 }}
                   className="px-12 py-5 bg-[#D6303D] hover:bg-[#B31B21] text-white text-2xl font-bold rounded-full transition-all duration-300 shadow-xl"
                 >
-                  Get Mojo Here
+                  Browse Products
                 </motion.button>
               </Link>
             </motion.div>
@@ -339,8 +339,8 @@ const HomePage = () => {
             {[
               { icon: Truck, title: '3-5 Days Delivery', desc: 'Mainland CANADA shipping' },
               { icon: Shield, title: 'Quality Assured', desc: 'Premium ingredients' },
-              { icon: CreditCard, title: 'Secure Payment', desc: 'Stripe encrypted' },
-              { icon: Sparkles, title: 'Fresh Stock', desc: 'Always in supply' },
+              { icon: MessageCircle, title: 'Quotes on WhatsApp', desc: 'Agree your price directly with us' },
+              { icon: Package, title: 'Bulk Cartons', desc: 'Wholesale quantities' },
             ].map((item, i) => (
               <div
                 key={i}
@@ -364,14 +364,14 @@ const HomePage = () => {
         <div className="gradient-red">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 text-center relative">
             <h2 className="text-3xl sm:text-4xl font-display font-bold text-white mb-4">
-              Ready to Try Mojo?
+              Ready to Stock Mojo?
             </h2>
             <p className="text-white/80 mb-8 max-w-md mx-auto text-lg">
-              Order now and discover why millions choose Mojo every day.
+              Choose your products and send an inquiry. We'll agree the price and delivery with you on WhatsApp.
             </p>
             <Link to="/shop">
               <Button variant="dark" size="xl">
-                Order Now
+                Request a Quote
                 <ArrowRight className="w-5 h-5" />
               </Button>
             </Link>

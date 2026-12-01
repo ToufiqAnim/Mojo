@@ -141,7 +141,7 @@ const Navbar = () => {
                       to="/shop"
                       className="px-5 py-2 text-sm font-semibold bg-mojo-red text-white rounded-lg hover:bg-mojo-red-dark transition-colors shadow-md shadow-mojo-red/25"
                     >
-                      Order Now
+                      Request a Quote
                     </Link>
                   </div>
                 )}

@@ -1,8 +1,13 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
+import { useSettingsStore } from '@/stores/settingsStore';
 import NewsletterForm from './NewsletterForm';
 
 const Footer = () => {
+  const settings = useSettingsStore((s) => s.settings);
+  const phone = settings?.contactPhone;
+  const email = settings?.contactEmail;
+
   return (
     <footer className="bg-mojo-dark text-white">
       {/* Newsletter Section */}
@@ -46,9 +51,9 @@ const Footer = () => {
             <ul className="space-y-2.5">
               {[
                 { label: 'Shop', path: '/shop' },
+                { label: 'Inquiry List', path: '/inquiry' },
                 { label: 'About Us', path: '/about-us' },
                 { label: 'My Account', path: '/account/profile' },
-                { label: 'Order History', path: '/account/orders' },
               ].map((link) => (
                 <li key={link.path}>
                   <Link
@@ -91,22 +96,22 @@ const Footer = () => {
               Contact Us
             </h4>
             <ul className="space-y-3">
-              <li className="flex items-start gap-2.5">
-                <Phone className="w-4 h-4 text-mojo-gold mt-0.5 shrink-0" />
-                <a href="tel:02036933913" className="text-sm text-white/50 hover:text-mojo-gold transition-colors">
-                  020 3693 3913
-                </a>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Mail className="w-4 h-4 text-mojo-gold mt-0.5 shrink-0" />
-                <a href="mailto:info@mojosoftdrinks.co.Canada" className="text-sm text-white/50 hover:text-mojo-gold transition-colors">
-                  info@mojosoftdrinks.co.Canada
-                </a>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-mojo-gold mt-0.5 shrink-0" />
-                <span className="text-sm text-white/50">United Kingdom</span>
-              </li>
+              {phone && (
+                <li className="flex items-start gap-2.5">
+                  <Phone className="w-4 h-4 text-mojo-gold mt-0.5 shrink-0" />
+                  <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="text-sm text-white/50 hover:text-mojo-gold transition-colors">
+                    {phone}
+                  </a>
+                </li>
+              )}
+              {email && (
+                <li className="flex items-start gap-2.5">
+                  <Mail className="w-4 h-4 text-mojo-gold mt-0.5 shrink-0" />
+                  <a href={`mailto:${email}`} className="text-sm text-white/50 hover:text-mojo-gold transition-colors">
+                    {email}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>

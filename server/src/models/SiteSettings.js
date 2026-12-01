@@ -17,14 +17,14 @@ const siteSettingsSchema = new mongoose.Schema(
   {
     siteName: { type: String, default: 'Mojo Soft Drinks Canada' },
     tagline: { type: String, default: 'The Real Alternative Cola' },
-    contactPhone: { type: String, default: '020 3693 3913' },
+    contactPhone: { type: String, default: '' }, // set in Admin → Settings
     whatsappNumber: {
       type: String,
       trim: true,
       default: '',
       match: [/^\d{7,15}$/, 'WhatsApp number must be digits only, with country code (no + or spaces)'],
     },
-    contactEmail: { type: String, default: 'info@mojosoftdrinks.co.Canada' },
+    contactEmail: { type: String, default: '' }, // set in Admin → Settings
     shippingInfoText: {
       type: String,
       default: '3-5 days SHIPPING (Mainland Canada)',
