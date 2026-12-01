@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Dummy User",
+    "email": "dummy1@example.com",
+    "password": "Password123!",
+    "role": "customer",
+    "isEmailVerified": true,
+    "addresses": [
+      {
+        "label": "home",
+        "fullName": "Dummy User",
+        "line1": "123 Dummy St",
+        "city": "London",
+        "postcode": "SW1A 1AA",
+        "country": "United Kingdom",
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "name": "Dummy Admin",
+    "email": "dummyadmin@example.com",
+    "password": "AdminPassword123!",
+    "role": "admin",
+    "isEmailVerified": true
+  }
+]

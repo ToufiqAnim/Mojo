@@ -1,0 +1,18 @@
+[
+  {
+    "_id": {"$oid": "60d5ecb8b311894d80a1d0a1"},
+    "name": "Dummy Category 1",
+    "slug": "dummy-category-1",
+    "description": "This is a dummy category",
+    "isActive": true,
+    "sortOrder": 1
+  },
+  {
+    "_id": {"$oid": "60d5ecb8b311894d80a1d0a2"},
+    "name": "Dummy Category 2",
+    "slug": "dummy-category-2",
+    "description": "This is another dummy category",
+    "isActive": true,
+    "sortOrder": 2
+  }
+]

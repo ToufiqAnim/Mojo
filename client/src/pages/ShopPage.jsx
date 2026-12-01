@@ -1,0 +1,165 @@
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { productApi } from '@/api/productApi';
+import { categoryApi } from '@/api/categoryApi';
+import ProductGrid from '@/components/product/ProductGrid';
+import Pagination from '@/components/common/Pagination';
+import LoadingSpinner from '@/components/common/LoadingSpinner';
+import ErrorState from '@/components/common/ErrorState';
+import EmptyState from '@/components/common/EmptyState';
+import Breadcrumb from '@/components/common/Breadcrumb';
+import SEO from '@/components/common/SEO';
+import { cn } from '@/utils/cn';
+import { SlidersHorizontal, Search, ShoppingBag } from 'lucide-react';
+
+const ShopPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [pagination, setPagination] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
+
+  const currentPage = parseInt(searchParams.get('page') || '1', 10);
+  const currentCategory = searchParams.get('category') || '';
+  const currentSort = searchParams.get('sort') || '-createdAt';
+
+  useEffect(() => {
+    categoryApi.getAll()
+      .then((res) => setCategories(res.data.categories))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const params = {
+          page: currentPage,
+          limit: 12,
+          sort: currentSort,
+        };
+        if (currentCategory) params.category = currentCategory;
+        if (searchTerm) params.search = searchTerm;
+
+        const res = await productApi.getProducts(params);
+        setProducts(res.products);
+        setPagination(res.pagination);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, [currentPage, currentCategory, currentSort, searchTerm]);
+
+  const updateParams = (key, value) => {
+    const params = new URLSearchParams(searchParams);
+    if (value) {
+      params.set(key, value);
+    } else {
+      params.delete(key);
+    }
+    if (key !== 'page') params.set('page', '1');
+    setSearchParams(params);
+  };
+
+  return (
+    <>
+      <SEO
+        title="Shop"
+        description="Browse Mojo Soft Drinks — cola, lemon, mojito, and zero sugar varieties. All on sale now with Canada-wide delivery."
+      />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <Breadcrumb items={[{ label: 'Shop' }]} />
+
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl sm:text-4xl font-display font-bold text-mojo-gray-900 mb-2">
+            Our Products
+          </h1>
+          <p className="text-mojo-gray-500">
+            Browse our complete range of refreshing soft drinks
+          </p>
+        </div>
+
+        {/* Filters Bar */}
+        <div className="flex flex-col sm:flex-row gap-4 mb-8 p-4 bg-mojo-gray-50 rounded-xl">
+          {/* Search */}
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mojo-gray-400" />
+            <input
+              type="text"
+              placeholder="Search products..."
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                updateParams('search', e.target.value);
+              }}
+              className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-mojo-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-mojo-red/30 focus:border-mojo-red bg-white"
+            />
+          </div>
+
+          {/* Category filter */}
+          <select
+            value={currentCategory}
+            onChange={(e) => updateParams('category', e.target.value)}
+            className="px-4 py-2.5 rounded-lg border border-mojo-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-mojo-red/30 text-mojo-gray-700"
+          >
+            <option value="">All Categories</option>
+            {categories.map((cat) => (
+              <option key={cat._id} value={cat._id}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
+
+          {/* Sort */}
+          <select
+            value={currentSort}
+            onChange={(e) => updateParams('sort', e.target.value)}
+            className="px-4 py-2.5 rounded-lg border border-mojo-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-mojo-red/30 text-mojo-gray-700"
+          >
+            <option value="-createdAt">Newest</option>
+            <option value="name">Name: A-Z</option>
+            <option value="-name">Name: Z-A</option>
+          </select>
+        </div>
+
+        {/* Content */}
+        {loading ? (
+          <LoadingSpinner />
+        ) : error ? (
+          <ErrorState message={error} onRetry={() => window.location.reload()} />
+        ) : products.length === 0 ? (
+          <EmptyState
+            icon={ShoppingBag}
+            title="No products found"
+            message="Try adjusting your filters or search term."
+            actionLabel="Clear Filters"
+            onAction={() => setSearchParams({})}
+          />
+        ) : (
+          <>
+            <p className="text-sm text-mojo-gray-500 mb-6">
+              Showing {products.length} of {pagination.total} products
+            </p>
+            <ProductGrid products={products} />
+            <Pagination
+              page={pagination.page}
+              pages={pagination.pages}
+              onPageChange={(p) => updateParams('page', String(p))}
+            />
+          </>
+        )}
+      </div>
+    </>
+  );
+};
+
+export default ShopPage;

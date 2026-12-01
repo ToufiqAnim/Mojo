@@ -1,0 +1,213 @@
+const Product = require('../models/Product');
+const AppError = require('../utils/AppError');
+const APIFeatures = require('../utils/apiFeatures');
+const createSlug = require('../utils/slugify');
+const cloudinary = require('../config/cloudinary');
+
+const PUBLIC_FILTERS = [
+  'category', 'isFeatured', 'isPreorder', 'isInStock', 'tags', 'packSize',
+];
+// Prices are never exposed publicly — products are sold by inquiry
+const HIDE_PRICES = '-price -salePrice -isOnSale';
+const ADMIN_FILTERS = [...PUBLIC_FILTERS, 'isActive', 'stock', 'sku'];
+const SORTABLE = ['name', 'createdAt', 'averageRating', 'stock'];
+const ADMIN_SORTABLE = [...SORTABLE, 'price'];
+const SELECTABLE = [
+  'name', 'slug', 'description', 'shortDescription', 'sku', 'minOrderCartons', 'images', 'category', 'stock', 'isInStock', 'isPreorder',
+  'preorderMessage', 'preorderReleaseDate', 'packSize', 'tags',
+  'isFeatured', 'averageRating', 'reviewCount', 'weight',
+];
+
+// Fields an admin may never set directly through the API
+const PROTECTED_FIELDS = ['_id', 'slug', 'images', 'averageRating', 'reviewCount', 'createdAt', 'updatedAt', '__v'];
+const stripProtected = (data) => {
+  const clean = { ...data };
+  PROTECTED_FIELDS.forEach((f) => delete clean[f]);
+  return clean;
+};
+
+class ProductService {
+  async getProducts(queryStr) {
+    // Count total matching documents for pagination metadata
+    const countQuery = Product.find({ isActive: true });
+    const countFeatures = new APIFeatures(countQuery, queryStr, {
+      filterableFields: PUBLIC_FILTERS,
+    })
+      .filter()
+      .search(['name', 'description', 'tags']);
+    const total = await countFeatures.query.countDocuments();
+
+    // Fetch paginated results
+    const features = new APIFeatures(
+      Product.find({ isActive: true }).populate('category', 'name slug'),
+      queryStr,
+      {
+        filterableFields: PUBLIC_FILTERS,
+        sortableFields: SORTABLE,
+        selectableFields: SELECTABLE,
+        defaultSelect: `-__v ${HIDE_PRICES}`,
+      }
+    )
+      .filter()
+      .search(['name', 'description', 'tags'])
+      .sort()
+      .limitFields()
+      .paginate();
+
+    const products = await features.query;
+
+    return {
+      products,
+      pagination: {
+        page: features.page,
+        limit: features.limit,
+        total,
+        pages: Math.ceil(total / features.limit),
+      },
+    };
+  }
+
+  async getProductBySlug(slug) {
+    const product = await Product.findOne({ slug, isActive: true })
+      .select(HIDE_PRICES)
+      .populate('category', 'name slug');
+    if (!product) throw AppError.notFound('Product');
+    return product;
+  }
+
+  async getProductById(id) {
+    const product = await Product.findById(id).populate('category', 'name slug');
+    if (!product) throw AppError.notFound('Product');
+    return product;
+  }
+
+  async getFeaturedProducts(limit = 8) {
+    return Product.find({ isActive: true, isFeatured: true })
+      .select(HIDE_PRICES)
+      .populate('category', 'name slug')
+      .sort('-createdAt')
+      .limit(limit);
+  }
+
+  async getRelatedProducts(productId, limit = 4) {
+    const product = await Product.findById(productId);
+    if (!product) throw AppError.notFound('Product');
+
+    return Product.find({
+      _id: { $ne: productId },
+      category: product.category,
+      isActive: true,
+    })
+      .select(HIDE_PRICES)
+      .populate('category', 'name slug')
+      .limit(limit);
+  }
+
+  async createProduct(rawData) {
+    const data = stripProtected(rawData);
+    data.slug = createSlug(data.name);
+
+    // Ensure slug uniqueness
+    const existing = await Product.findOne({ slug: data.slug });
+    if (existing) {
+      data.slug = `${data.slug}-${Date.now()}`;
+    }
+
+    return Product.create(data);
+  }
+
+  async updateProduct(id, rawData) {
+    const data = stripProtected(rawData);
+    if (data.name) {
+      data.slug = createSlug(data.name);
+      const existing = await Product.findOne({
+        slug: data.slug,
+        _id: { $ne: id },
+      });
+      if (existing) {
+        data.slug = `${data.slug}-${Date.now()}`;
+      }
+    }
+
+    // findByIdAndUpdate skips save hooks, so keep isInStock in sync here
+    const product = await Product.findById(id);
+    if (!product) throw AppError.notFound('Product');
+
+    product.set(data);
+    await product.save();
+    return product.populate('category', 'name slug');
+  }
+
+  async deleteProduct(id) {
+    const product = await Product.findByIdAndDelete(id);
+    if (!product) throw AppError.notFound('Product');
+
+    // Clean up Cloudinary images
+    for (const img of product.images) {
+      if (img.publicId) {
+        cloudinary
+          .uploader.destroy(img.publicId)
+          .catch((err) =>
+            console.error('Cloudinary cleanup failed:', err.message)
+          );
+      }
+    }
+
+    return product;
+  }
+
+  async addProductImages(id, files) {
+    const product = await Product.findById(id);
+    if (!product) {
+      // Don't leave orphaned uploads behind
+      (files || []).forEach((f) => cloudinary.uploader.destroy(f.filename).catch(() => {}));
+      throw AppError.notFound('Product');
+    }
+
+    const newImages = files.map((file, index) => ({
+      url: file.path,
+      publicId: file.filename,
+      alt: product.name,
+      isPrimary: product.images.length === 0 && index === 0,
+    }));
+
+    product.images.push(...newImages);
+    await product.save();
+    return product;
+  }
+
+  // Admin: get all products including inactive
+  async getAllProductsAdmin(queryStr) {
+    const countQuery = Product.find();
+    const countFeatures = new APIFeatures(countQuery, queryStr, {
+      filterableFields: ADMIN_FILTERS,
+    })
+      .filter()
+      .search(['name', 'sku']);
+    const total = await countFeatures.query.countDocuments();
+
+    const features = new APIFeatures(
+      Product.find().populate('category', 'name slug'),
+      queryStr,
+      { filterableFields: ADMIN_FILTERS, sortableFields: ADMIN_SORTABLE }
+    )
+      .filter()
+      .search(['name', 'sku'])
+      .sort()
+      .paginate();
+
+    const products = await features.query;
+
+    return {
+      products,
+      pagination: {
+        page: features.page,
+        limit: features.limit,
+        total,
+        pages: Math.ceil(total / features.limit),
+      },
+    };
+  }
+}
+
+module.exports = new ProductService();

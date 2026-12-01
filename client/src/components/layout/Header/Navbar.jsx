@@ -1,0 +1,158 @@
+import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu, User, LogOut, ChevronDown, LayoutDashboard } from 'lucide-react';
+import { useAuthStore } from '@/stores/authStore';
+import { useUIStore } from '@/stores/uiStore';
+import CartIcon from './CartIcon';
+import TopBar from './TopBar';
+import MobileMenu from './MobileMenu';
+import { cn } from '@/utils/cn';
+
+const navLinks = [
+  { label: 'Home', path: '/' },
+  { label: 'Shop', path: '/shop' },
+  { label: 'About Us', path: '/about-us' },
+];
+
+const Navbar = () => {
+  const { isAuthenticated, user, logout } = useAuthStore();
+  const { toggleMobileMenu } = useUIStore();
+  const location = useLocation();
+  const [scrolled, setScrolled] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    setUserMenuOpen(false);
+  }, [location]);
+
+  return (
+    <>
+      <TopBar />
+      <header
+        className={cn(
+          'sticky top-0 z-30 bg-white transition-shadow duration-300',
+          scrolled && 'shadow-lg shadow-black/5'
+        )}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 lg:h-20">
+            {/* Mobile menu toggle */}
+            <button
+              onClick={toggleMobileMenu}
+              className="lg:hidden p-2 rounded-lg hover:bg-mojo-gray-100"
+              aria-label="Open menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
+            {/* Logo */}
+            <Link to="/" className="flex items-center gap-2">
+             <img src="/images/logo.png" alt="" className='w-20' />
+            </Link>
+
+            {/* Desktop nav */}
+            <nav className="hidden lg:flex items-center gap-1">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  className={cn(
+                    'px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200',
+                    location.pathname === link.path
+                      ? 'bg-mojo-red/10 text-mojo-red'
+                      : 'text-mojo-gray-700 hover:bg-mojo-gray-100 hover:text-mojo-red'
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Right actions */}
+            <div className="flex items-center gap-1">
+              <CartIcon />
+
+              {/* Desktop user menu */}
+              <div className="hidden lg:block relative">
+                {isAuthenticated ? (
+                  <>
+                    <button
+                      onClick={() => setUserMenuOpen(!userMenuOpen)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-mojo-gray-100 transition-colors text-sm font-medium text-mojo-gray-700"
+                    >
+                      <div className="w-7 h-7 rounded-full bg-mojo-red/10 flex items-center justify-center">
+                        <span className="text-xs font-bold text-mojo-red">
+                          {user?.name?.charAt(0)?.toUpperCase()}
+                        </span>
+                      </div>
+                      <span className="max-w-[100px] truncate">{user?.name?.split(' ')[0]}</span>
+                      <ChevronDown className={cn('w-3.5 h-3.5 transition-transform', userMenuOpen && 'rotate-180')} />
+                    </button>
+
+                    {userMenuOpen && (
+                      <>
+                        <div className="fixed inset-0 z-10" onClick={() => setUserMenuOpen(false)} />
+                        <div className="absolute right-0 top-full mt-1 w-56 bg-white rounded-xl shadow-xl border border-mojo-gray-100 py-2 z-20 animate-slide-down">
+                          <div className="px-4 py-2 border-b border-mojo-gray-100 mb-1">
+                            <p className="text-sm font-semibold text-mojo-gray-800">{user?.name}</p>
+                            <p className="text-xs text-mojo-gray-500 truncate">{user?.email}</p>
+                          </div>
+                          <Link
+                            to="/account/profile"
+                            className="flex items-center gap-2 px-4 py-2.5 text-sm text-mojo-gray-700 hover:bg-mojo-gray-50 hover:text-mojo-red transition-colors"
+                          >
+                            <User className="w-4 h-4" /> My Account
+                          </Link>
+                          {user?.role === 'admin' && (
+                            <Link
+                              to="/admin/dashboard"
+                              className="flex items-center gap-2 px-4 py-2.5 text-sm text-mojo-gray-700 hover:bg-mojo-gray-50 hover:text-mojo-red transition-colors"
+                            >
+                              <LayoutDashboard className="w-4 h-4" /> Admin Dashboard
+                            </Link>
+                          )}
+                          <div className="border-t border-mojo-gray-100 mt-1 pt-1">
+                            <button
+                              onClick={logout}
+                              className="flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors w-full"
+                            >
+                              <LogOut className="w-4 h-4" /> Logout
+                            </button>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <Link
+                      to="/login"
+                      className="px-4 py-2 text-sm font-medium text-mojo-gray-700 hover:text-mojo-red transition-colors"
+                    >
+                      Log In
+                    </Link>
+                    <Link
+                      to="/shop"
+                      className="px-5 py-2 text-sm font-semibold bg-mojo-red text-white rounded-lg hover:bg-mojo-red-dark transition-colors shadow-md shadow-mojo-red/25"
+                    >
+                      Order Now
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+      <MobileMenu />
+    </>
+  );
+};
+
+export default Navbar;

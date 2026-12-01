@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Dummy Product 1",
+    "slug": "dummy-product-1",
+    "description": "Dummy description for product 1",
+    "shortDescription": "Dummy short description",
+    "sku": "DUMMY-01",
+    "category": {"$oid": "60d5ecb8b311894d80a1d0a1"},
+    "images": [
+      {
+        "url": "https://placehold.co/600x600/CCCCCC/000000?text=Dummy1",
+        "alt": "Dummy Product 1",
+        "isPrimary": true
+      }
+    ],
+    "price": 10.0,
+    "stock": 100,
+    "isInStock": true,
+    "isActive": true
+  },
+  {
+    "name": "Dummy Product 2",
+    "slug": "dummy-product-2",
+    "description": "Dummy description for product 2",
+    "shortDescription": "Dummy short description",
+    "sku": "DUMMY-02",
+    "category": {"$oid": "60d5ecb8b311894d80a1d0a2"},
+    "images": [
+      {
+        "url": "https://placehold.co/600x600/CCCCCC/000000?text=Dummy2",
+        "alt": "Dummy Product 2",
+        "isPrimary": true
+      }
+    ],
+    "price": 15.0,
+    "salePrice": 12.0,
+    "isOnSale": true,
+    "stock": 50,
+    "isInStock": true,
+    "isActive": true
+  }
+]

@@ -1,0 +1,46 @@
+const mongoose = require('mongoose');
+
+const inquiryItemSchema = new mongoose.Schema(
+  {
+    product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+    name: { type: String, required: true },
+    sku: String,
+    packSize: String,
+    cartons: { type: Number, required: true, min: 1 },
+  },
+  { _id: false }
+);
+
+const inquirySchema = new mongoose.Schema(
+  {
+    reference: { type: String, required: true, unique: true },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    items: {
+      type: [inquiryItemSchema],
+      validate: {
+        validator: (v) => v.length > 0,
+        message: 'Inquiry must contain at least one product',
+      },
+    },
+    buyer: {
+      name: { type: String, required: [true, 'Name is required'], trim: true, maxlength: 100 },
+      company: { type: String, trim: true, maxlength: 150 },
+      phone: { type: String, trim: true, maxlength: 30 },
+      email: { type: String, trim: true, lowercase: true, maxlength: 150 },
+      city: { type: String, trim: true, maxlength: 100 },
+    },
+    notes: { type: String, trim: true, maxlength: 1000 },
+    status: {
+      type: String,
+      enum: ['new', 'contacted', 'negotiating', 'won', 'lost'],
+      default: 'new',
+    },
+    adminNotes: { type: String, trim: true, maxlength: 1000 },
+  },
+  { timestamps: true }
+);
+
+inquirySchema.index({ status: 1, createdAt: -1 });
+inquirySchema.index({ createdAt: -1 });
+
+module.exports = mongoose.model('Inquiry', inquirySchema);
