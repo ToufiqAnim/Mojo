@@ -29,10 +29,6 @@ const siteSettingsSchema = new mongoose.Schema(
       type: String,
       default: '3-5 days SHIPPING (Mainland Canada)',
     },
-    minimumOrderAmount: { type: Number, default: 25.8 },
-    flatShippingRate: { type: Number, default: 6.99 },
-    freeShippingThreshold: Number,
-    vatRate: { type: Number, default: 0 },
     banners: [bannerSchema],
     socialLinks: {
       facebook: String,

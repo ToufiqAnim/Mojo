@@ -29,7 +29,6 @@ Work through this top to bottom on a **staging** site first, then repeat on prod
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | needed for password-reset / welcome emails |
 | `EMAIL_FROM` | a real address on a domain you own (the current default `...co.Canada` is not valid) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | only if you want Google sign-in |
-| Stripe variables | **not needed** — payments are disabled |
 
 - [ ] The server refuses to start in production if `JWT_SECRET` is short or looks like a placeholder.
 - [ ] Email: set up SPF/DKIM/DMARC for your sending domain or reset emails will land in spam.
@@ -73,7 +72,7 @@ Work through this top to bottom on a **staging** site first, then repeat on prod
 - [ ] Admin: create/edit/delete product, upload images, categories, pages, newsletter list, customers.
 - [ ] Reviews: submit as customer → appears under pending → approve → visible, rating updates.
 - [ ] Logged-in as admin you do NOT see inquiry buttons (expected).
-- [ ] `/cart`, `/checkout` redirect to the inquiry page; `/api/payments/*` and `POST /api/orders` return 404.
+- [ ] `/cart`, `/checkout` and `/account/orders` show the "Page not found" page; `/api/orders/*` and `/api/payments/*` return 404 (the shop code was removed).
 
 ## 7. Security checks before launch
 - [ ] `npm audit --omit=dev` in both `server/` and `client/` → 0 vulnerabilities.
@@ -92,4 +91,3 @@ Work through this top to bottom on a **staging** site first, then repeat on prod
 - [ ] Re-run `npm audit` monthly; update dependencies.
 - [ ] Verify database backups are running; test a restore quarterly.
 - [ ] Watch the Inquiries page and WhatsApp number daily — inquiries are your only sales channel.
-- [ ] Remove dead shop code (cart, checkout, orders) once you're sure online checkout won't return.

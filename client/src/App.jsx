@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { Toaster } from 'react-hot-toast';
 import { useEffect } from 'react';
@@ -23,22 +23,16 @@ import StaticPage from '@/pages/StaticPage';
 import UnsubscribePage from '@/pages/UnsubscribePage';
 import NotFoundPage from '@/pages/NotFoundPage';
 
-// NOTE: Cart / Checkout / OrderConfirmation pages are kept in the codebase but
-// hidden (no routes) — products are sold by WhatsApp inquiry instead.
 
 // Protected Pages — Account
 import ProfilePage from '@/pages/account/ProfilePage';
 import AddressesPage from '@/pages/account/AddressesPage';
-import OrderHistoryPage from '@/pages/account/OrderHistoryPage';
-import OrderDetailPage from '@/pages/account/OrderDetailPage';
 
 // Admin Pages
 import DashboardPage from '@/pages/admin/DashboardPage';
 import ProductListPage from '@/pages/admin/ProductListPage';
 import ProductFormPage from '@/pages/admin/ProductFormPage';
 import CategoryListPage from '@/pages/admin/CategoryListPage';
-import OrderListPage from '@/pages/admin/OrderListPage';
-import AdminOrderDetailPage from '@/pages/admin/OrderDetailPage';
 import CustomerListPage from '@/pages/admin/CustomerListPage';
 import SiteSettingsPage from '@/pages/admin/SiteSettingsPage';
 import PageListPage from '@/pages/admin/PageListPage';
@@ -82,8 +76,6 @@ function App() {
             <Route path="shop" element={<ShopPage />} />
             <Route path="product/:slug" element={<ProductDetailPage />} />
             <Route path="inquiry" element={<InquiryPage />} />
-            <Route path="cart" element={<Navigate to="/inquiry" replace />} />
-            <Route path="checkout" element={<Navigate to="/inquiry" replace />} />
 
             {/* Guest-only routes */}
             <Route element={<GuestRoute />}>
@@ -99,8 +91,6 @@ function App() {
                 <Route index element={<ProfilePage />} />
                 <Route path="profile" element={<ProfilePage />} />
                 <Route path="addresses" element={<AddressesPage />} />
-                <Route path="orders" element={<OrderHistoryPage />} />
-                <Route path="orders/:id" element={<OrderDetailPage />} />
               </Route>
             </Route>
 
@@ -126,8 +116,6 @@ function App() {
               <Route path="products/:id/edit" element={<ProductFormPage />} />
               <Route path="categories" element={<CategoryListPage />} />
               <Route path="inquiries" element={<InquiryListPage />} />
-              <Route path="orders" element={<OrderListPage />} />
-              <Route path="orders/:id" element={<AdminOrderDetailPage />} />
               <Route path="customers" element={<CustomerListPage />} />
               <Route path="settings" element={<SiteSettingsPage />} />
               <Route path="pages" element={<PageListPage />} />

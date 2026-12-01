@@ -10,8 +10,7 @@ exports.updateSettings = asyncHandler(async (req, res) => {
   let settings = await SiteSettings.getSettings();
   const allowed = [
     'siteName', 'tagline', 'contactPhone', 'whatsappNumber', 'contactEmail', 'shippingInfoText',
-    'minimumOrderAmount', 'flatShippingRate', 'freeShippingThreshold',
-    'vatRate', 'banners', 'socialLinks',
+    'banners', 'socialLinks',
   ];
   allowed.forEach((key) => {
     if (req.body[key] !== undefined) settings.set(key, req.body[key]);

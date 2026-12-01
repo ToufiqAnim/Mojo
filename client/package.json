@@ -11,8 +11,6 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
-    "@stripe/react-stripe-js": "^6.2.0",
-    "@stripe/stripe-js": "^9.2.0",
     "axios": "^1.15.0",
     "clsx": "^2.1.1",
     "dompurify": "^3.5.0",

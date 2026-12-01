@@ -11,7 +11,6 @@ const adminLinks = [
   { label: 'Products', path: '/admin/products', icon: Package },
   { label: 'Categories', path: '/admin/categories', icon: Tag },
   { label: 'Inquiries', path: '/admin/inquiries', icon: MessageCircle },
-  { label: 'Orders', path: '/admin/orders', icon: ShoppingCart },
   { label: 'Customers', path: '/admin/customers', icon: Users },
   { label: 'Pages', path: '/admin/pages', icon: FileText },
   { label: 'Newsletter', path: '/admin/newsletter', icon: Mail },

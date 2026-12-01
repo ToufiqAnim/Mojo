@@ -7,7 +7,6 @@ import { cn } from '@/utils/cn';
 const accountLinks = [
   { label: 'Profile', path: '/account/profile', icon: User },
   { label: 'Addresses', path: '/account/addresses', icon: MapPin },
-  { label: 'Orders', path: '/account/orders', icon: Package },
 ];
 
 const AccountLayout = () => {

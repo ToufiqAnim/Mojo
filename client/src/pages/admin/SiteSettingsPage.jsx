@@ -79,16 +79,6 @@ const SiteSettingsPage = () => {
           <Input id="s-shipping-text" label="Shipping Info Text" name="shippingInfoText" value={settings.shippingInfoText || ''} onChange={handleChange} />
         </div>
 
-        {/* Pricing */}
-        <div className="bg-white rounded-xl border border-mojo-gray-100 p-6 space-y-4">
-          <h2 className="text-sm font-semibold text-mojo-gray-800 mb-2">Pricing</h2>
-          <div className="grid sm:grid-cols-3 gap-4">
-            <Input id="s-min" label="Min. Order (£)" type="number" step="0.01" name="minimumOrderAmount" value={settings.minimumOrderAmount || ''} onChange={handleChange} />
-            <Input id="s-flat" label="Flat Shipping (£)" type="number" step="0.01" name="flatShippingRate" value={settings.flatShippingRate || ''} onChange={handleChange} />
-            <Input id="s-vat" label="VAT Rate (%)" type="number" step="0.01" name="vatRate" value={settings.vatRate || ''} onChange={handleChange} />
-          </div>
-        </div>
-
         {/* Social */}
         <div className="bg-white rounded-xl border border-mojo-gray-100 p-6 space-y-4">
           <h2 className="text-sm font-semibold text-mojo-gray-800 mb-2">Social Links</h2>

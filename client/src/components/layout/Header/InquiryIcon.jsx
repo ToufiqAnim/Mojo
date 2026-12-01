@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom';
 import { ClipboardList } from 'lucide-react';
 import { useInquiryStore } from '@/stores/inquiryStore';
 
-/** Header icon for the inquiry list (formerly the shopping cart). */
-const CartIcon = () => {
+/** Header icon for the inquiry list. */
+const InquiryIcon = () => {
   const itemCount = useInquiryStore((s) => s.items.length);
 
   return (
@@ -22,4 +22,4 @@ const CartIcon = () => {
   );
 };
 
-export default CartIcon;
+export default InquiryIcon;

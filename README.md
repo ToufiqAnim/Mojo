@@ -12,7 +12,7 @@ Buyers browse the catalogue, choose a number of cartons, and send an inquiry. Th
 3. The inquiry is saved (reference such as `INQ-2026-0001`), then WhatsApp opens with the message ready to send to your business number.
 4. Admins manage inquiries (status: new → contacted → negotiating → won / lost), see a dashboard and keep the catalogue up to date.
 
-Online checkout (cart, orders, Stripe) is **disabled**. The code is kept in the repository in case it is needed later.
+There is no online checkout: the site has no cart, orders or card payments. Prices and payment are agreed directly with the buyer.
 
 ## Features
 

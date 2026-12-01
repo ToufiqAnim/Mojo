@@ -25,12 +25,6 @@ app.use(
   })
 );
 
-// ─── Stripe webhook needs raw body (must be before express.json) ──
-app.use(
-  '/api/payments/webhook',
-  express.raw({ type: 'application/json' })
-);
-
 // ─── Body Parsing ────────────────────────────────────────────
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
@@ -45,10 +39,7 @@ if (env.nodeEnv === 'development') {
 }
 
 // ─── Rate Limiting ───────────────────────────────────────────
-// Stripe webhooks must never be rate limited
-app.use('/api', (req, res, next) =>
-  req.path === '/payments/webhook' ? next() : apiLimiter(req, res, next)
-);
+app.use('/api', apiLimiter);
 
 // ─── Health Check ────────────────────────────────────────────
 app.get('/api/health', (req, res) => {

@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, User, LogOut, ChevronDown, LayoutDashboard } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useUIStore } from '@/stores/uiStore';
-import CartIcon from './CartIcon';
+import InquiryIcon from './InquiryIcon';
 import TopBar from './TopBar';
 import MobileMenu from './MobileMenu';
 import { cn } from '@/utils/cn';
@@ -76,7 +76,7 @@ const Navbar = () => {
 
             {/* Right actions */}
             <div className="flex items-center gap-1">
-              <CartIcon />
+              <InquiryIcon />
 
               {/* Desktop user menu */}
               <div className="hidden lg:block relative">
