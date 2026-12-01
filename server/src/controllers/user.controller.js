@@ -1,5 +1,6 @@
 const asyncHandler = require('../middleware/asyncHandler');
 const userService = require('../services/user.service');
+const { signToken, setTokenCookie } = require('../utils/generateToken');
 
 exports.getProfile = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { user: req.user } });
@@ -13,7 +14,11 @@ exports.updateProfile = asyncHandler(async (req, res) => {
 exports.changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
   await userService.changePassword(req.user._id, currentPassword, newPassword);
-  res.json({ success: true, message: 'Password changed successfully' });
+  // All older sessions are now invalid; give this device a fresh one so the user stays logged in
+  setTokenCookie(res, signToken(req.user)).json({
+    success: true,
+    message: 'Password changed successfully. Other devices have been logged out.',
+  });
 });
 
 exports.getAddresses = asyncHandler(async (req, res) => {

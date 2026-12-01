@@ -30,6 +30,7 @@ const generateToken = (user, statusCode, res, message = 'Success') => {
   const userResponse = user.toObject ? user.toObject() : { ...user };
   delete userResponse.password;
   delete userResponse.__v;
+  delete userResponse.passwordChangedAt;
   delete userResponse.passwordResetToken;
   delete userResponse.passwordResetExpires;
 

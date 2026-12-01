@@ -4,6 +4,11 @@ const AppError = require('../utils/AppError');
 const asyncHandler = require('./asyncHandler');
 const env = require('../config/env');
 
+/** True if the token was issued before the user's password last changed. */
+const tokenPredatesPasswordChange = (decoded, user) =>
+  Boolean(user.passwordChangedAt) &&
+  decoded.iat < Math.floor(user.passwordChangedAt.getTime() / 1000);
+
 /**
  * Protect routes — verifies JWT from cookie or Authorization header.
  * Attaches req.user with the authenticated user document.
@@ -31,6 +36,11 @@ const protect = asyncHandler(async (req, res, next) => {
     throw AppError.unauthorized('User belonging to this token no longer exists');
   }
 
+  // 3b. Reject tokens issued before the last password change
+  if (tokenPredatesPasswordChange(decoded, user)) {
+    throw AppError.unauthorized('Your password was changed. Please log in again.');
+  }
+
   req.user = user;
   next();
 });
@@ -52,7 +62,7 @@ const optionalAuth = asyncHandler(async (req, res, next) => {
     try {
       const decoded = jwt.verify(token, env.jwtSecret);
       const user = await User.findById(decoded.id);
-      if (user) req.user = user;
+      if (user && !tokenPredatesPasswordChange(decoded, user)) req.user = user;
     } catch {
       // Token invalid — continue as unauthenticated
     }

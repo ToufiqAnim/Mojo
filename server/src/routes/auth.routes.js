@@ -5,7 +5,7 @@ const env = require('../config/env');
 const authController = require('../controllers/auth.controller');
 const { protect } = require('../middleware/auth');
 const validate = require('../middleware/validate');
-const { authLimiter } = require('../middleware/rateLimiter');
+const { authLimiter, loginAccountLimiter, forgotPasswordLimiter } = require('../middleware/rateLimiter');
 const {
   registerValidator,
   loginValidator,
@@ -17,11 +17,12 @@ const {
 // (We do not apply this globally to avoid rate limiting /me which is called frequently)
 
 router.post('/register', authLimiter, registerValidator, validate, authController.register);
-router.post('/login', authLimiter, loginValidator, validate, authController.login);
+router.post('/login', loginAccountLimiter, authLimiter, loginValidator, validate, authController.login);
 router.post('/logout', authController.logout);
 router.get('/me', protect, authController.getMe);
 router.post(
   '/forgot-password',
+  forgotPasswordLimiter,
   authLimiter,
   forgotPasswordValidator,
   validate,

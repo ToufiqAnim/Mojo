@@ -57,13 +57,21 @@ const userSchema = new mongoose.Schema(
     },
     isEmailVerified: { type: Boolean, default: false },
     termsAcceptedAt: Date, // when the user accepted the Terms & Privacy Policy
+    // Login tokens issued before this moment are rejected (see middleware/auth.js)
+    passwordChangedAt: Date,
     passwordResetToken: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },
     addresses: [addressSchema],
   },
   {
     timestamps: true,
-    toJSON: { virtuals: true },
+    toJSON: {
+      virtuals: true,
+      transform: (doc, ret) => {
+        delete ret.passwordChangedAt;
+        return ret;
+      },
+    },
     toObject: { virtuals: true },
   }
 );
@@ -72,6 +80,9 @@ const userSchema = new mongoose.Schema(
 userSchema.pre('save', async function () {
   if (!this.isModified('password') || !this.password) return;
   this.password = await bcrypt.hash(this.password, 12);
+  // Not for brand-new accounts. Backdated 1s so the fresh token issued right after
+  // the change (same second) is still accepted, while every older token is not.
+  if (!this.isNew) this.passwordChangedAt = new Date(Date.now() - 1000);
 });
 
 // ─── Instance method: compare password ───────────────────────
