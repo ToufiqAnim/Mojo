@@ -26,8 +26,9 @@ app.use(
 );
 
 // ─── Body Parsing ────────────────────────────────────────────
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// JSON bodies here are small (forms, page text). Image uploads use multer, which has its own 5 MB limit.
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(cookieParser());
 app.use(passport.initialize());
 

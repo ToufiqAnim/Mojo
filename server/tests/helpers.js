@@ -14,16 +14,21 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env'), quiet: true
 
 const TEST_DB_PREFIX = 'mojo-test-';
 
-/** Point the app at a fresh throw-away database. Returns its name. */
-const useTestDatabase = () => {
-  if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is not set (see server/.env.example)');
+/**
+ * Point the app at a fresh throw-away database. Returns its name.
+ * The MongoDB server comes from MONGODB_URI_TEST if set (e.g. a local mongod or a CI service),
+ * otherwise from MONGODB_URI. Only the database NAME is replaced, never your real one.
+ */
+const useTestDatabase = ({ nodeEnv = 'development' } = {}) => {
+  const baseUri = process.env.MONGODB_URI_TEST || process.env.MONGODB_URI;
+  if (!baseUri) throw new Error('Set MONGODB_URI_TEST (or MONGODB_URI) so the tests know which MongoDB server to use');
 
   const dbName = `${TEST_DB_PREFIX}${crypto.randomBytes(4).toString('hex')}`;
-  const uri = new URL(process.env.MONGODB_URI);
+  const uri = new URL(baseUri);
   uri.pathname = `/${dbName}`;
 
   process.env.MONGODB_URI = uri.toString();
-  process.env.NODE_ENV = 'development'; // relaxed rate limits, same as local dev
+  process.env.NODE_ENV = nodeEnv; // 'development' = relaxed rate limits (default); 'production' for cookie/limit tests
   process.env.JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
   process.env.CLIENT_URL = 'http://localhost:5173';
   // Never send real emails or call third-party services from tests
@@ -38,7 +43,16 @@ const startApp = async () => {
   const mongoose = require('mongoose');
   const app = require('../src/app');
 
-  await mongoose.connect(process.env.MONGODB_URI);
+  try {
+    await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 8000 });
+  } catch (err) {
+    throw new Error(
+      `The tests cannot reach MongoDB (${String(err.message).split('\n')[0]}).\n` +
+        'Set MONGODB_URI_TEST in server/.env to a server you can reach, for example a local MongoDB:\n' +
+        '  MONGODB_URI_TEST=mongodb://127.0.0.1:27017/\n' +
+        'The tests only ever create and delete their own "mojo-test-*" databases.'
+    );
+  }
   const dbName = mongoose.connection.name;
   if (!dbName.startsWith(TEST_DB_PREFIX)) {
     await mongoose.disconnect();
@@ -52,6 +66,9 @@ const startApp = async () => {
 
   const stop = async () => {
     await new Promise((resolve) => server.close(resolve));
+    // Mongoose builds indexes in the background; if the database is dropped first, a late index build
+    // quietly re-creates empty collections ("leftover" test databases). Wait for them to finish.
+    await Promise.allSettled(Object.values(mongoose.models).map((model) => model.init()));
     if (mongoose.connection.name.startsWith(TEST_DB_PREFIX)) {
       await mongoose.connection.dropDatabase();
     }

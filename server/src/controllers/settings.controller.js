@@ -9,7 +9,7 @@ exports.getSettings = asyncHandler(async (req, res) => {
 exports.updateSettings = asyncHandler(async (req, res) => {
   let settings = await SiteSettings.getSettings();
   const allowed = [
-    'siteName', 'tagline', 'contactPhone', 'whatsappNumber', 'contactEmail', 'shippingInfoText',
+    'siteName', 'tagline', 'contactPhone', 'whatsappNumber', 'inquiryAlertEmail', 'contactEmail', 'shippingInfoText',
     'banners', 'socialLinks',
   ];
   allowed.forEach((key) => {

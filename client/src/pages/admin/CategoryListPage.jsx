@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useAsyncData } from '@/hooks/useAsyncData';
 import { categoryApi } from '@/api/categoryApi';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
@@ -10,23 +11,14 @@ import { Plus, Edit2, Trash2, Tag } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const CategoryListPage = () => {
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { data, loading, reload } = useAsyncData(() => categoryApi.getAll().then((res) => res.data?.categories || []), []);
+  const categories = data || [];
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({ name: '', description: '', sortOrder: '0' });
   const [saving, setSaving] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);
-
-  const fetchCategories = async () => {
-    try {
-      const res = await categoryApi.getAll();
-      setCategories(res.data?.categories || []);
-    } catch {} finally { setLoading(false); }
-  };
-
-  useEffect(() => { fetchCategories(); }, []);
 
   const openAdd = () => { setEditing(null); setForm({ name: '', description: '', sortOrder: '0' }); setModalOpen(true); };
   const openEdit = (cat) => { setEditing(cat._id); setForm({ name: cat.name, description: cat.description || '', sortOrder: String(cat.sortOrder || 0) }); setModalOpen(true); };
@@ -45,7 +37,7 @@ const CategoryListPage = () => {
         toast.success('Category created');
       }
       setModalOpen(false);
-      fetchCategories();
+      reload();
     } catch (err) { toast.error(err.message || 'Save failed'); }
     finally { setSaving(false); }
   };
@@ -56,7 +48,7 @@ const CategoryListPage = () => {
       await categoryApi.delete(deleteId);
       toast.success('Category deleted');
       setDeleteId(null);
-      fetchCategories();
+      reload();
     } catch (err) { toast.error(err.message || 'Delete failed'); }
     finally { setDeleting(false); }
   };

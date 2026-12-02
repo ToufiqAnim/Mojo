@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useAsyncData } from '@/hooks/useAsyncData';
 import { userApi } from '@/api/userApi';
 import Pagination from '@/components/common/Pagination';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
@@ -8,28 +9,25 @@ import { Search, Users, Shield, User } from 'lucide-react';
 import { useDebounce } from '@/hooks/useDebounce';
 
 const CustomerListPage = () => {
-  const [users, setUsers] = useState([]);
-  const [pagination, setPagination] = useState({});
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
   const debouncedSearch = useDebounce(search, 400);
 
-  useEffect(() => { setPage(1); }, [debouncedSearch]);
+  // A new search starts again from page 1 (adjusting state while rendering, not in an effect)
+  const [searchedFor, setSearchedFor] = useState(debouncedSearch);
+  if (searchedFor !== debouncedSearch) {
+    setSearchedFor(debouncedSearch);
+    setPage(1);
+  }
 
-  useEffect(() => {
-    setLoading(true);
+  const { data, loading } = useAsyncData(async () => {
     const params = { page, limit: 20 };
     if (debouncedSearch) params.search = debouncedSearch;
-
-    userApi.getAll(params)
-      .then((res) => {
-        setUsers(res.data?.users || []);
-        setPagination(res.pagination || {});
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    const res = await userApi.getAll(params);
+    return { users: res.users || res.data?.users || [], pagination: res.pagination || {} };
   }, [page, debouncedSearch]);
+  const users = data?.users || [];
+  const pagination = data?.pagination || {};
 
   return (
     <>

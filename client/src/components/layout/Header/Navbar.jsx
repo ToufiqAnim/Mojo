@@ -19,17 +19,16 @@ const Navbar = () => {
   const { toggleMobileMenu } = useUIStore();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  // The menu is "open for" one page; navigating elsewhere closes it without needing an effect
+  const [userMenuPath, setUserMenuPath] = useState(null);
+  const userMenuOpen = userMenuPath === location.pathname;
+  const setUserMenuOpen = (open) => setUserMenuPath(open ? location.pathname : null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  useEffect(() => {
-    setUserMenuOpen(false);
-  }, [location]);
 
   return (
     <>

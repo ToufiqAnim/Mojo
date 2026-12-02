@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useAsyncData } from '@/hooks/useAsyncData';
 import { userApi } from '@/api/userApi';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
@@ -23,27 +24,14 @@ const emptyAddress = {
 };
 
 const AddressesPage = () => {
-  const [addresses, setAddresses] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { data, loading, reload } = useAsyncData(() => userApi.getAddresses().then((res) => res.data?.addresses || []), []);
+  const addresses = data || [];
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(emptyAddress);
   const [saving, setSaving] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);
-
-  const fetchAddresses = async () => {
-    try {
-      const res = await userApi.getAddresses();
-      setAddresses(res.data?.addresses || []);
-    } catch {
-      // ignore
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { fetchAddresses(); }, []);
 
   const openAdd = () => {
     setEditing(null);
@@ -79,7 +67,7 @@ const AddressesPage = () => {
         toast.success('Address added');
       }
       setModalOpen(false);
-      fetchAddresses();
+      reload();
     } catch (err) {
       toast.error(err.message || 'Save failed');
     } finally {
@@ -93,7 +81,7 @@ const AddressesPage = () => {
       await userApi.deleteAddress(deleteId);
       toast.success('Address removed');
       setDeleteId(null);
-      fetchAddresses();
+      reload();
     } catch (err) {
       toast.error(err.message || 'Delete failed');
     } finally {

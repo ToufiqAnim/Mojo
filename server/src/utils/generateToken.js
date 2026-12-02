@@ -6,8 +6,9 @@ const env = require('../config/env');
  */
 const cookieBase = {
   httpOnly: true,
-  secure: env.nodeEnv === 'production',
-  sameSite: env.nodeEnv === 'production' ? 'strict' : 'lax',
+  // SameSite=None is only accepted by browsers together with Secure
+  secure: env.nodeEnv === 'production' || env.cookieSameSite === 'none',
+  sameSite: env.cookieSameSite,
 };
 
 const signToken = (user) =>

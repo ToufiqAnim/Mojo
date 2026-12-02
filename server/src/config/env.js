@@ -20,8 +20,21 @@ if (
   throw new Error('JWT_SECRET is too weak for production. Use at least 32 random characters.');
 }
 
+const nodeEnv = process.env.NODE_ENV || 'development';
+
+// Login cookie SameSite policy.
+//   strict (production default) – safest; needs the site and the API on the same "site"
+//                                  (e.g. www.example.com + api.example.com).
+//   lax    (development default) – also fine for the Google sign-in redirect.
+//   none                         – ONLY if the website and the API are on different domains; forces Secure.
+const requestedSameSite = (process.env.COOKIE_SAMESITE || '').trim().toLowerCase();
+if (requestedSameSite && !['strict', 'lax', 'none'].includes(requestedSameSite)) {
+  throw new Error('COOKIE_SAMESITE must be "strict", "lax" or "none".');
+}
+
 module.exports = {
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
+  cookieSameSite: requestedSameSite || (nodeEnv === 'production' ? 'strict' : 'lax'),
   port: parseInt(process.env.PORT, 10) || 5000,
 
   mongodbUri: process.env.MONGODB_URI,
@@ -41,7 +54,8 @@ module.exports = {
   smtpPort: parseInt(process.env.SMTP_PORT, 10) || 587,
   smtpUser: process.env.SMTP_USER,
   smtpPass: process.env.SMTP_PASS,
-  emailFrom: process.env.EMAIL_FROM || 'noreply@mojosoftdrinks.co.Canada',
+  // Must be an address on a domain you control. This placeholder is never a real mailbox.
+  emailFrom: process.env.EMAIL_FROM || 'noreply@example.com',
 
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
 };

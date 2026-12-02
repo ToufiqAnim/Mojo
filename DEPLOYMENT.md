@@ -6,8 +6,8 @@ Work through this top to bottom on a **staging** site first, then repeat on prod
 - [ ] `git init`, make a first commit. Confirm `.env` files are NOT committed (they are in `.gitignore`).
 - [ ] Decide hosting: frontend (static files) + backend (Node 20+) + MongoDB.
 - [ ] Decide domains. **Recommended: same site**, e.g. `www.example.com` (frontend) and `api.example.com` (backend).
-      The login cookie uses `sameSite: strict` in production, which only works when both share the same registrable domain.
-      If they must be on different domains, the cookie setting in `server/src/utils/generateToken.js` has to change to `sameSite: 'none'` (+ `secure`).
+      The login cookie is `SameSite=Strict` in production, which works when both share the same registrable domain.
+      If they must be on different domains, set `COOKIE_SAMESITE=none` on the backend (it then also forces `Secure`, so HTTPS is required).
 
 ## 1. Database (MongoDB)
 - [ ] Use a managed MongoDB (e.g. Atlas) with a **dedicated database user** (not admin), strong password.
@@ -24,9 +24,10 @@ Work through this top to bottom on a **staging** site first, then repeat on prod
 | `MONGODB_URI` | production connection string |
 | `JWT_SECRET` | 64+ random chars (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`). Use a NEW one, not the dev one |
 | `JWT_EXPIRES_IN` / `JWT_COOKIE_EXPIRES_IN` | `7d` / `7` |
+| `COOKIE_SAMESITE` | optional: `strict` (default in production), `lax`, or `none` (only if the website and API are on different domains) |
 | `CLIENT_URL` | exact frontend URL, e.g. `https://www.example.com` (used for CORS, emails, Google redirect) |
 | `CLOUDINARY_CLOUD_NAME`, `_API_KEY`, `_API_SECRET` | needed for product image uploads |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | needed for password-reset / welcome emails |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | needed for password-reset / welcome emails **and the new-inquiry alert emails** |
 | `EMAIL_FROM` | a real address on a domain you own (the current default `...co.Canada` is not valid) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | only if you want Google sign-in |
 
@@ -56,8 +57,10 @@ Work through this top to bottom on a **staging** site first, then repeat on prod
 - [ ] Create the first admin **without the seed script**: register normally, then set `role: "admin"` on that user
       in the database (e.g. via Atlas / mongosh).
 - [ ] Use a strong, unique admin password. Make sure NO `admin@gmail.com / Admin123` or `*@mojosoftdrinks...` seed accounts exist.
+- [ ] Admin → Settings: set **Email for new-inquiry alerts** (up to 5 addresses; needs SMTP working) and send a test inquiry to confirm the alert arrives.
 - [ ] Admin → Settings: set **WhatsApp number** (digits only with country code, e.g. `14165551234`), site name, phone, email, social links.
 - [ ] Create categories and products (set stock in cartons, minimum cartons, pack size, images).
+- [ ] Product photos: add the Cloudinary keys, then run `npm run import:photos -- --list` / `--dry-run` / the real import (see README → Product photos). Check a few products on a phone.
 - [ ] Create static pages: `about-us`, `privacy-policy`, `terms-and-conditions`, `refund-returns` (footer links point to these).
 - [ ] Fix content that still says UK/£/"United Kingdom" if it doesn't apply to your business.
 

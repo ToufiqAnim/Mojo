@@ -1,9 +1,10 @@
 import { Outlet, NavLink, Link } from 'react-router-dom';
+import { useNewInquiryCount } from '@/hooks/useNewInquiryCount';
 import { Suspense } from 'react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import {
   LayoutDashboard, Package, Tag, ShoppingCart, Users,
-  Settings, FileText, Mail, ArrowLeft, Menu, X, MessageCircle,
+  Settings, FileText, Mail, ArrowLeft, Menu, X, MessageCircle, Bell,
 } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/utils/cn';
@@ -19,55 +20,64 @@ const adminLinks = [
   { label: 'Settings', path: '/admin/settings', icon: Settings },
 ];
 
+const SidebarContent = ({ newInquiries, onNavigate }) => (
+  <>
+    {/* Logo */}
+    <div className="px-4 py-5 border-b border-white/10">
+      <Link to="/admin/dashboard" className="flex items-center gap-2">
+        <span className="text-xl font-display font-black text-mojo-red">MOJO</span>
+        <span className="text-xs font-medium text-mojo-gray-400 bg-white/10 px-2 py-0.5 rounded-full">
+          Admin
+        </span>
+      </Link>
+    </div>
+
+    {/* Nav */}
+    <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+      {adminLinks.map((link) => (
+        <NavLink
+          key={link.path}
+          to={link.path}
+          onClick={() => onNavigate()}
+          className={({ isActive }) =>
+            cn(
+              'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200',
+              isActive
+                ? 'bg-mojo-red text-white shadow-lg shadow-mojo-red/25'
+                : 'text-mojo-gray-400 hover:bg-white/5 hover:text-white'
+            )
+          }
+        >
+          <link.icon className="w-4 h-4" />
+          {link.label}
+          {link.path === '/admin/inquiries' && newInquiries > 0 && (
+            <span
+              className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-mojo-gold text-mojo-dark text-[11px] font-bold flex items-center justify-center"
+              aria-label={`${newInquiries} new inquiries`}
+            >
+              {newInquiries > 99 ? '99+' : newInquiries}
+            </span>
+          )}
+        </NavLink>
+      ))}
+    </nav>
+
+    {/* Back to site */}
+    <div className="p-3 border-t border-white/10">
+      <Link
+        to="/"
+        className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-mojo-gray-400 hover:bg-white/5 hover:text-white transition-colors"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Back to Store
+      </Link>
+    </div>
+  </>
+);
+
 const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  const SidebarContent = () => (
-    <>
-      {/* Logo */}
-      <div className="px-4 py-5 border-b border-white/10">
-        <Link to="/admin/dashboard" className="flex items-center gap-2">
-          <span className="text-xl font-display font-black text-mojo-red">MOJO</span>
-          <span className="text-xs font-medium text-mojo-gray-400 bg-white/10 px-2 py-0.5 rounded-full">
-            Admin
-          </span>
-        </Link>
-      </div>
-
-      {/* Nav */}
-      <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
-        {adminLinks.map((link) => (
-          <NavLink
-            key={link.path}
-            to={link.path}
-            onClick={() => setSidebarOpen(false)}
-            className={({ isActive }) =>
-              cn(
-                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200',
-                isActive
-                  ? 'bg-mojo-red text-white shadow-lg shadow-mojo-red/25'
-                  : 'text-mojo-gray-400 hover:bg-white/5 hover:text-white'
-              )
-            }
-          >
-            <link.icon className="w-4 h-4" />
-            {link.label}
-          </NavLink>
-        ))}
-      </nav>
-
-      {/* Back to site */}
-      <div className="p-3 border-t border-white/10">
-        <Link
-          to="/"
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-mojo-gray-400 hover:bg-white/5 hover:text-white transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Store
-        </Link>
-      </div>
-    </>
-  );
+  const newInquiries = useNewInquiryCount();
 
   return (
     <div className="min-h-screen bg-mojo-gray-50">
@@ -81,7 +91,7 @@ const AdminLayout = () => {
 
       {/* Sidebar — desktop */}
       <aside className="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:w-64 bg-mojo-dark">
-        <SidebarContent />
+        <SidebarContent newInquiries={newInquiries} onNavigate={() => setSidebarOpen(false)} />
       </aside>
 
       {/* Sidebar — mobile */}
@@ -97,7 +107,7 @@ const AdminLayout = () => {
         >
           <X className="w-5 h-5" />
         </button>
-        <SidebarContent />
+        <SidebarContent newInquiries={newInquiries} onNavigate={() => setSidebarOpen(false)} />
       </aside>
 
       {/* Main content */}
@@ -114,6 +124,15 @@ const AdminLayout = () => {
           <h2 className="text-lg font-semibold text-mojo-gray-800 font-display">
             Admin Panel
           </h2>
+          {newInquiries > 0 && (
+            <Link
+              to="/admin/inquiries"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-mojo-red/10 px-3 py-1.5 text-sm font-semibold text-mojo-red hover:bg-mojo-red/20 transition-colors"
+            >
+              <Bell className="w-4 h-4" />
+              {newInquiries} new inquir{newInquiries === 1 ? 'y' : 'ies'}
+            </Link>
+          )}
         </header>
 
         {/* Page content */}

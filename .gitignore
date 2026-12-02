@@ -27,3 +27,6 @@ server/uploads/
 
 # Seed / demo data (kept local only)
 server/seed/
+
+# Product photos to import (large source files; kept local)
+product-photos/

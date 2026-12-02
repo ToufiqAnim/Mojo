@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useAsyncData } from '@/hooks/useAsyncData';
 import { Link, useNavigate } from 'react-router-dom';
 import { productApi } from '@/api/productApi';
 import Button from '@/components/common/Button';
@@ -13,33 +14,28 @@ import { useDebounce } from '@/hooks/useDebounce';
 
 const ProductListPage = () => {
   const navigate = useNavigate();
-  const [products, setProducts] = useState([]);
-  const [pagination, setPagination] = useState({});
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
   const [deleteId, setDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
   const debouncedSearch = useDebounce(search, 400);
 
-  const fetchProducts = async () => {
-    setLoading(true);
-    try {
-      const params = { page, limit: 15, sort: '-createdAt' };
-      if (debouncedSearch) params.search = debouncedSearch;
-      const res = await productApi.getAllAdmin(params);
-      setProducts(res.products || res.data?.products || []);
-      setPagination(res.pagination || {});
-    } catch {
-      // ignore
-    } finally {
-      setLoading(false);
-    }
-  };
+  // A new search starts again from page 1 (adjusting state while rendering, not in an effect)
+  const [searchedFor, setSearchedFor] = useState(debouncedSearch);
+  if (searchedFor !== debouncedSearch) {
+    setSearchedFor(debouncedSearch);
+    setPage(1);
+  }
 
-  useEffect(() => { setPage(1); }, [debouncedSearch]);
-  useEffect(() => { fetchProducts(); }, [page, debouncedSearch]); // eslint-disable-line
+  const { data, loading, reload } = useAsyncData(async () => {
+    const params = { page, limit: 15, sort: '-createdAt' };
+    if (debouncedSearch) params.search = debouncedSearch;
+    const res = await productApi.getAllAdmin(params);
+    return { products: res.products || res.data?.products || [], pagination: res.pagination || {} };
+  }, [page, debouncedSearch]);
+  const products = data?.products || [];
+  const pagination = data?.pagination || {};
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -47,7 +43,7 @@ const ProductListPage = () => {
       await productApi.delete(deleteId);
       toast.success('Product deleted');
       setDeleteId(null);
-      fetchProducts();
+      reload();
     } catch (err) {
       toast.error(err.message || 'Delete failed');
     } finally {
@@ -155,6 +151,9 @@ const ProductListPage = () => {
                 </tbody>
               </table>
             </div>
+            {products.length === 0 && (
+              <p className="p-8 text-center text-sm text-mojo-gray-500">No products found.</p>
+            )}
           </div>
 
           <Pagination page={pagination.page} pages={pagination.pages} onPageChange={setPage} />

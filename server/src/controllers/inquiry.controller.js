@@ -3,6 +3,7 @@ const Inquiry = require('../models/Inquiry');
 const Product = require('../models/Product');
 const AppError = require('../utils/AppError');
 const escapeRegex = require('../utils/escapeRegex');
+const { notifyNewInquiry } = require('../services/inquiryAlert.service');
 
 const STATUSES = ['new', 'contacted', 'negotiating', 'won', 'lost'];
 
@@ -84,6 +85,9 @@ exports.createInquiry = asyncHandler(async (req, res) => {
       throw err;
     }
   }
+
+  // Tell the shop owner by email. Fire-and-forget: a mail problem must never fail the buyer's inquiry.
+  notifyNewInquiry(inquiry).catch((err) => console.error('Inquiry alert failed:', err.message));
 
   res.status(201).json({
     success: true,
@@ -238,4 +242,10 @@ exports.getMyInquiries = asyncHandler(async (req, res) => {
     data: { inquiries },
     pagination: { page, limit, total, pages: Math.ceil(total / limit) },
   });
+});
+
+// Admin: how many inquiries are still "new" (used for the badge in the admin menu)
+exports.getNewInquiryCount = asyncHandler(async (req, res) => {
+  const count = await Inquiry.countDocuments({ status: 'new' });
+  res.json({ success: true, data: { count } });
 });

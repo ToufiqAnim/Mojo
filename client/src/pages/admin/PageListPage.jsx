@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useAsyncData } from '@/hooks/useAsyncData';
 import { Link, useNavigate } from 'react-router-dom';
 import { pageApi } from '@/api/settingsApi';
 import Button from '@/components/common/Button';
@@ -11,19 +12,10 @@ import toast from 'react-hot-toast';
 
 const PageListPage = () => {
   const navigate = useNavigate();
-  const [pages, setPages] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { data, loading, reload } = useAsyncData(() => pageApi.getAll().then((res) => res.data?.pages || []), []);
+  const pages = data || [];
   const [deleteId, setDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);
-
-  const fetchPages = async () => {
-    try {
-      const res = await pageApi.getAll();
-      setPages(res.data?.pages || []);
-    } catch {} finally { setLoading(false); }
-  };
-
-  useEffect(() => { fetchPages(); }, []);
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -31,7 +23,7 @@ const PageListPage = () => {
       await pageApi.delete(deleteId);
       toast.success('Page deleted');
       setDeleteId(null);
-      fetchPages();
+      reload();
     } catch (err) { toast.error(err.message || 'Delete failed'); }
     finally { setDeleting(false); }
   };

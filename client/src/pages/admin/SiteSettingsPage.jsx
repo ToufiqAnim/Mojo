@@ -78,6 +78,20 @@ const SiteSettingsPage = () => {
               Digits only, including country code — no +, spaces or dashes. Buyers' inquiries are sent to this number.
             </p>
           </div>
+          <div>
+            <Input
+              id="s-alert-email"
+              label="Email for new-inquiry alerts"
+              name="inquiryAlertEmail"
+              placeholder="you@example.com, sales@example.com"
+              value={settings.inquiryAlertEmail || ''}
+              onChange={handleChange}
+            />
+            <p className="text-xs text-mojo-gray-400 mt-1">
+              We email these addresses whenever a buyer sends an inquiry (separate up to 5 with commas). Leave empty to turn
+              alerts off. Email only works once the server's SMTP settings are filled in.
+            </p>
+          </div>
           <Input id="s-shipping-text" label="Shipping Info Text" name="shippingInfoText" value={settings.shippingInfoText || ''} onChange={handleChange} />
         </div>
 

@@ -9,7 +9,6 @@ import ErrorState from '@/components/common/ErrorState';
 import EmptyState from '@/components/common/EmptyState';
 import Breadcrumb from '@/components/common/Breadcrumb';
 import SEO from '@/components/common/SEO';
-import { cn } from '@/utils/cn';
 import { SlidersHorizontal, Search, ShoppingBag } from 'lucide-react';
 
 const ShopPage = () => {

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Truck, Shield, Sparkles, MessageCircle, Package } from 'lucide-react';
@@ -6,31 +6,33 @@ import { ArrowRight, Truck, Shield, Sparkles, MessageCircle, Package } from 'luc
 import Button from '@/components/common/Button';
 import SEO from '@/components/common/SEO';
 
+// The hero video is skipped on phones, slow connections and low-power devices
+const canPlayHeroVideo = () => {
+  const connection =
+    navigator.connection ||
+    navigator.mozConnection ||
+    navigator.webkitConnection;
+
+  const isSmallDevice = window.innerWidth < 768;
+  const lowMemoryDevice = navigator.deviceMemory && navigator.deviceMemory <= 4;
+  const lowCpuDevice = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
+
+  const saveData = connection?.saveData;
+  const slowNetwork =
+    connection && ['slow-2g', '2g', '3g'].includes(connection.effectiveType);
+
+  const canUseVideo =
+    !isSmallDevice &&
+    !lowMemoryDevice &&
+    !lowCpuDevice &&
+    !saveData &&
+    !slowNetwork;
+
+  return canUseVideo;
+};
+
 const HomePage = () => {
-    const [useVideoHero, setUseVideoHero] = useState(false);
-  useEffect(() => {
-    const connection =
-      navigator.connection ||
-      navigator.mozConnection ||
-      navigator.webkitConnection;
-
-    const isSmallDevice = window.innerWidth < 768;
-    const lowMemoryDevice = navigator.deviceMemory && navigator.deviceMemory <= 4;
-    const lowCpuDevice = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
-
-    const saveData = connection?.saveData;
-    const slowNetwork =
-      connection && ['slow-2g', '2g', '3g'].includes(connection.effectiveType);
-
-    const canUseVideo =
-      !isSmallDevice &&
-      !lowMemoryDevice &&
-      !lowCpuDevice &&
-      !saveData &&
-      !slowNetwork;
-
-    setUseVideoHero(canUseVideo);
-  }, []);
+  const [useVideoHero, setUseVideoHero] = useState(canPlayHeroVideo);
 
   const floatIce = {
     animate: {

@@ -21,6 +21,7 @@ const inquiryLimiter = rateLimit({
 router.post('/', inquiryLimiter, optionalAuth, controller.createInquiry);
 
 router.get('/mine', protect, controller.getMyInquiries);
+router.get('/new-count', protect, admin, controller.getNewInquiryCount);
 router.get('/stats', protect, admin, controller.getInquiryStats);
 router.get('/', protect, admin, controller.getInquiries);
 router.put('/:id', protect, admin, controller.updateInquiry);

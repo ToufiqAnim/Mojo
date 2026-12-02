@@ -53,6 +53,7 @@ const InquiryListPage = () => {
     try {
       const res = await inquiryApi.update(id, { status: newStatus });
       setInquiries((list) => list.map((i) => (i._id === id ? res.data.inquiry : i)));
+      window.dispatchEvent(new Event('inquiries:changed'));
     } catch (err) {
       toast.error(err.message || 'Update failed');
     }
@@ -63,6 +64,7 @@ const InquiryListPage = () => {
     try {
       await inquiryApi.delete(deleteId);
       toast.success('Inquiry deleted');
+      window.dispatchEvent(new Event('inquiries:changed'));
       setDeleteId(null);
       fetchInquiries();
     } catch (err) {

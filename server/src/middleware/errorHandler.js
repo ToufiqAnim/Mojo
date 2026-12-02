@@ -45,7 +45,7 @@ const normalizeError = (err) => {
     return AppError.badRequest('Malformed JSON in request body');
   }
   if (err.type === 'entity.too.large') {
-    return AppError.badRequest('Request body too large');
+    return new AppError('Request body too large', 413, 'PAYLOAD_TOO_LARGE');
   }
   return err;
 };

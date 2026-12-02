@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { userApi } from '@/api/userApi';
 import Button from '@/components/common/Button';
@@ -7,20 +7,22 @@ import SEO from '@/components/common/SEO';
 import { Save, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
 
+const formFromUser = (u) => ({ name: u?.name || '', email: u?.email || '', phone: u?.phone || '' });
+
 const ProfilePage = () => {
   const { user, updateUser } = useAuthStore();
-  const [form, setForm] = useState({ name: '', email: '', phone: '' });
+  const [form, setForm] = useState(() => formFromUser(user));
+  // If the account data changes (e.g. after it finishes loading), refill the form (adjusting state while rendering)
+  const [syncedUser, setSyncedUser] = useState(user);
+  if (user !== syncedUser) {
+    setSyncedUser(user);
+    setForm(formFromUser(user));
+  }
   const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [loading, setLoading] = useState(false);
   const [pwLoading, setPwLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const [pwErrors, setPwErrors] = useState({});
-
-  useEffect(() => {
-    if (user) {
-      setForm({ name: user.name || '', email: user.email || '', phone: user.phone || '' });
-    }
-  }, [user]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });

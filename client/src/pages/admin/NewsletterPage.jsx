@@ -22,7 +22,7 @@ const NewsletterPage = () => {
       const res = await newsletterApi.getSubscribers({ page, limit: 25 });
       setSubscribers(res.data?.subscribers || []);
       setPagination(res.pagination || {});
-    } catch {} finally { setLoading(false); }
+    } catch { /* the empty state is shown instead */ } finally { setLoading(false); }
   };
 
   useEffect(() => { fetchSubscribers(); }, [page]); // eslint-disable-line
