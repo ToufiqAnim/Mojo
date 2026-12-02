@@ -5,6 +5,8 @@ import { ArrowRight, Truck, Shield, Sparkles, MessageCircle, Package } from 'luc
 
 import Button from '@/components/common/Button';
 import SEO from '@/components/common/SEO';
+import CategoryTiles from '@/components/home/CategoryTiles';
+import FeaturedProducts from '@/components/home/FeaturedProducts';
 
 // The hero video is skipped on phones, slow connections and low-power devices
 const canPlayHeroVideo = () => {
@@ -309,7 +311,7 @@ const HomePage = () => {
       )}
 
 {/* Product Cards */}
-<section className="bg-gradient-to-b from-[#050505] to-[#0a0a0a] overflow-visible pb-20 pt-12 relative z-30">
+<section className="bg-gradient-to-b from-[#050505] to-[#0a0a0a] overflow-x-clip overflow-y-visible pb-20 pt-12 relative z-30">
   <div className="flex justify-center items-end gap-2 sm:gap-6 lg:gap-10 max-w-7xl mx-auto px-4 -mt-12 sm:-mt-24 lg:-mt-32">
     {[
       { src: "/images/product-naga.webp",    rotate: -8, y: 30, scale: 0.9, z: 1 },
@@ -338,6 +340,10 @@ const HomePage = () => {
   </div>
 </section>
 {/* Ribon */}
+
+      {/* Categories + real products, so visitors see the range straight away */}
+      <CategoryTiles />
+      <FeaturedProducts />
 
       {/* Trust Badges */}
       <section className="bg-white border-b border-mojo-gray-100">
