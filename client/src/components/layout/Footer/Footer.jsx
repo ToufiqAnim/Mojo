@@ -1,29 +1,47 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone } from 'lucide-react';
+import { Mail, Phone, MessageCircle, ClipboardList } from 'lucide-react';
 import { useSettingsStore } from '@/stores/settingsStore';
-import NewsletterForm from './NewsletterForm';
+import { buildWhatsAppUrl } from '@/utils/whatsapp';
+// The newsletter signup is switched off for now (nothing can send a campaign yet).
+// To bring it back: import NewsletterForm from './NewsletterForm' and render <NewsletterForm /> in this band.
 
 const Footer = () => {
   const settings = useSettingsStore((s) => s.settings);
   const phone = settings?.contactPhone;
   const email = settings?.contactEmail;
+  const whatsapp = settings?.whatsappNumber;
 
   return (
     <footer className="bg-mojo-dark text-white">
-      {/* Newsletter Section */}
+      {/* Quote prompt */}
       <div className="border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div>
+            <div className="text-center md:text-left">
               <h3 className="text-xl font-display font-bold mb-1">
-                Sign Up For Mojo News
+                Need a quote?
               </h3>
               <p className="text-sm text-white/60">
-                Get exclusive offers and updates delivered to your inbox.
+                Tell us what you need and we'll agree the price and delivery with you directly.
               </p>
             </div>
-            <div className="w-full md:w-auto md:min-w-[380px]">
-              <NewsletterForm />
+            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+              {whatsapp && (
+                <a
+                  href={buildWhatsAppUrl(whatsapp, "Hello! I'd like a quote for your products.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#25D366] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#1ebe5b]"
+                >
+                  <MessageCircle className="h-5 w-5" /> Chat on WhatsApp
+                </a>
+              )}
+              <Link
+                to="/shop"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 px-6 py-3 font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                <ClipboardList className="h-5 w-5" /> Browse products
+              </Link>
             </div>
           </div>
         </div>
@@ -39,7 +57,7 @@ const Footer = () => {
             </Link>
             <p className="text-sm text-white/60 leading-relaxed mb-4 max-w-xs">
               Mojo Soft Drinks Canada — The real alternative cola.
-              Founded in 2024 as the regional Canada partner for Akij Food & Beverage.
+              Bulk cartons of Akij Food & Beverage products.
             </p>
           </div>
 

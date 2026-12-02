@@ -11,6 +11,7 @@ describe('newsletter consent and unsubscribe', () => {
   let admin;
 
   before(async () => {
+    process.env.NEWSLETTER_SIGNUP_ENABLED = 'true';
     app = await startApp();
     Subscriber = require('../src/models/NewsletterSubscriber');
     await seedBasics();
@@ -19,6 +20,14 @@ describe('newsletter consent and unsubscribe', () => {
     await login(admin, 'admin@test.example', 'Admin1234');
   });
   after(() => app.stop());
+
+  it('refuses signups while the newsletter is switched off', async () => {
+    delete process.env.NEWSLETTER_SIGNUP_ENABLED;
+    const res = await guest.post('/newsletter/subscribe', { email: 'off@example.com', consent: true });
+    assert.equal(res.status, 404);
+    assert.equal(await Subscriber.countDocuments({ email: 'off@example.com' }), 0);
+    process.env.NEWSLETTER_SIGNUP_ENABLED = 'true';
+  });
 
   const tokenOf = async (email) => (await Subscriber.findOne({ email }).select('+unsubscribeToken')).unsubscribeToken;
 
