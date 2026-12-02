@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const asyncHandler = require('../middleware/asyncHandler');
 const StaticPage = require('../models/StaticPage');
 const AppError = require('../utils/AppError');
@@ -50,6 +51,14 @@ exports.deletePage = asyncHandler(async (req, res) => {
   const page = await StaticPage.findByIdAndDelete(req.params.id);
   if (!page) throw AppError.notFound('Page');
   res.json({ success: true, message: 'Page deleted' });
+});
+
+// Admin: one page by id, including unpublished ones (used by the edit form)
+exports.getPageByIdAdmin = asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) throw AppError.notFound('Page');
+  const page = await StaticPage.findById(req.params.id);
+  if (!page) throw AppError.notFound('Page');
+  res.json({ success: true, data: { page } });
 });
 
 // Admin: list all pages including unpublished

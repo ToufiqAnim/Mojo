@@ -16,6 +16,7 @@ export const pageApi = {
   getAll: () => api.get('/pages'),
   getBySlug: (slug) => api.get(`/pages/${slug}`),
   getAllAdmin: () => api.get('/pages/admin/all'),
+  getByIdAdmin: (id) => api.get(`/pages/admin/${id}`),
   create: (data) => api.post('/pages', data),
   update: (id, data) => api.put(`/pages/${id}`, data),
   delete: (id) => api.delete(`/pages/${id}`),

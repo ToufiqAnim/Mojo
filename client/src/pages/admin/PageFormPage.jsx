@@ -21,7 +21,7 @@ const PageFormPage = () => {
 
   useEffect(() => {
     if (isEditing) {
-      pageApi.getBySlug(id)
+      pageApi.getByIdAdmin(id)
         .then((res) => {
           const p = res.data?.page;
           if (p) setForm({

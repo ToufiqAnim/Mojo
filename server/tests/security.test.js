@@ -30,6 +30,7 @@ describe('security and access control', () => {
       ['GET', '/products/admin/all'],
       ['GET', '/newsletter/subscribers'],
       ['GET', '/pages/admin/all'],
+      ['GET', '/pages/admin/000000000000000000000000'],
       ['GET', '/reviews/pending'],
       ['PUT', '/settings'],
       ['POST', '/categories'],
