@@ -5,6 +5,7 @@ import Pagination from '@/components/common/Pagination';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import SEO from '@/components/common/SEO';
 import { formatDate } from '@/utils/formatDate';
+import { buildWhatsAppUrl } from '@/utils/whatsapp';
 import { MessageCircle, Trash2, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -188,6 +189,23 @@ const InquiryListPage = () => {
                             {[inq.buyer?.phone, inq.buyer?.email, inq.buyer?.city].filter(Boolean).join(' · ')}
                           </p>
                           {inq.notes && <p className="text-mojo-gray-600">Notes: {inq.notes}</p>}
+                          <p className="text-xs text-mojo-gray-500">
+                            The buyer may not have sent their WhatsApp message. This inquiry was saved when they pressed
+                            the button, so please contact them using the details above.
+                          </p>
+                          {whatsappLink(inq.buyer?.phone) && (
+                            <a
+                              href={buildWhatsAppUrl(
+                                inq.buyer.phone,
+                                `Hello ${inq.buyer?.name || ''}, this is Mojo Soft Drinks about your inquiry ${inq.reference}.`
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1ebe5b]"
+                            >
+                              <MessageCircle className="w-4 h-4" /> Contact on WhatsApp
+                            </a>
+                          )}
                         </td>
                       </tr>
                     )}

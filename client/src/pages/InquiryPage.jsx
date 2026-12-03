@@ -69,6 +69,10 @@ const InquiryPage = () => {
           Your reference is <strong>{sent.inquiry.reference}</strong>. WhatsApp should have opened with your
           message — just press send to start the conversation.
         </p>
+        <p className="text-sm text-mojo-gray-500">
+          If WhatsApp did not open or you could not send the message, don't worry: we have saved your inquiry
+          and will contact you using the details you gave us.
+        </p>
         <a href={sent.url} target="_blank" rel="noopener noreferrer">
           <Button size="lg">
             <MessageCircle className="w-5 h-5" /> Open WhatsApp again

@@ -12,6 +12,7 @@ const emailService = require('../src/services/email.service');
 const to = process.argv.slice(2).find((a) => !a.startsWith('--'));
 
 const hint = (message) => {
+  if (/unauthori[sz]ed ip|525|ip address/i.test(message)) return 'The provider is blocking this computer\'s IP address (your login is fine). In Brevo: Settings → Security → Authorised IPs → deactivate the blocking. Do not just add your IP: your IP and your host\'s IPs change.';
   if (/535|auth|credentials|invalid login/i.test(message)) return 'The username or password was rejected. Check SMTP_USER and SMTP_PASS (use the SMTP key your provider gave you, not your account password).';
   if (/ENOTFOUND|EAI_AGAIN/i.test(message)) return 'The SMTP host name was not found. Check SMTP_HOST for typos.';
   if (/ETIMEDOUT|ECONNREFUSED|timeout/i.test(message)) return 'Could not reach the SMTP server. Check SMTP_HOST and SMTP_PORT (587 is the usual one) and that your network allows it.';
