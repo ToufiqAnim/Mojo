@@ -5,36 +5,43 @@ import { ArrowRight, Truck, Shield, Sparkles, MessageCircle, Package } from 'luc
 
 import Button from '@/components/common/Button';
 import SEO from '@/components/common/SEO';
+import { useSettingsStore } from '@/stores/settingsStore';
+import { buildWhatsAppUrl } from '@/utils/whatsapp';
 import CategoryTiles from '@/components/home/CategoryTiles';
 import FeaturedProducts from '@/components/home/FeaturedProducts';
 
-// The hero video is skipped on phones, slow connections and low-power devices
-const canPlayHeroVideo = () => {
-  const connection =
-    navigator.connection ||
-    navigator.mozConnection ||
-    navigator.webkitConnection;
-
-  const isSmallDevice = window.innerWidth < 768;
-  const lowMemoryDevice = navigator.deviceMemory && navigator.deviceMemory <= 4;
-  const lowCpuDevice = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
-
-  const saveData = connection?.saveData;
-  const slowNetwork =
-    connection && ['slow-2g', '2g', '3g'].includes(connection.effectiveType);
-
-  const canUseVideo =
-    !isSmallDevice &&
-    !lowMemoryDevice &&
-    !lowCpuDevice &&
-    !saveData &&
-    !slowNetwork;
-
-  return canUseVideo;
-};
+// The hero video now plays on every device. The check below, which showed the image hero on
+// phones, slow connections and low-power devices, is switched off for now.
+// To bring it back: uncomment it and use useState(canPlayHeroVideo) below.
+//
+// const canPlayHeroVideo = () => {
+//   const connection =
+//     navigator.connection ||
+//     navigator.mozConnection ||
+//     navigator.webkitConnection;
+//
+//   const isSmallDevice = window.innerWidth < 768;
+//   const lowMemoryDevice = navigator.deviceMemory && navigator.deviceMemory <= 4;
+//   const lowCpuDevice = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
+//
+//   const saveData = connection?.saveData;
+//   const slowNetwork =
+//     connection && ['slow-2g', '2g', '3g'].includes(connection.effectiveType);
+//
+//   const canUseVideo =
+//     !isSmallDevice &&
+//     !lowMemoryDevice &&
+//     !lowCpuDevice &&
+//     !saveData &&
+//     !slowNetwork;
+//
+//   return canUseVideo;
+// };
 
 const HomePage = () => {
-  const [useVideoHero, setUseVideoHero] = useState(canPlayHeroVideo);
+  // The image hero is now only a fallback if the video file fails to load (see onError on the <video>)
+  const [useVideoHero, setUseVideoHero] = useState(true);
+  const whatsapp = useSettingsStore((st) => st.settings?.whatsappNumber);
 
   const floatIce = {
     animate: {
@@ -112,6 +119,7 @@ const HomePage = () => {
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,0,0,0.82)_0%,rgba(18,0,0,0.62)_28%,rgba(0,0,0,0.22)_55%,rgba(0,0,0,0.04)_100%)] sm:bg-[linear-gradient(90deg,rgba(15,0,0,0.78)_0%,rgba(18,0,0,0.56)_26%,rgba(0,0,0,0.18)_52%,rgba(0,0,0,0.03)_100%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_25%,rgba(196,33,40,0.30),transparent_34%),radial-gradient(circle_at_72%_28%,rgba(255,120,30,0.08),transparent_28%)]" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
+          <div className="absolute inset-0 bg-black/40 lg:bg-black/25" />
 
           <div className="absolute -top-10 -left-24 w-[28rem] h-[28rem] sm:w-[34rem] sm:h-[34rem] bg-mojo-red/20 blur-[110px] sm:blur-[140px]" />
 
@@ -141,7 +149,7 @@ const HomePage = () => {
                   className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border border-[#ff5a5a]/35 bg-[#a5181d]/25 text-white text-sm sm:text-base font-semibold backdrop-blur-md mb-6 sm:mb-8 shadow-[0_0_30px_rgba(196,33,40,0.2)]"
                 >
                   <span>🍁</span>
-                  Now Available in Canada
+                  Wholesale cartons for Canada
                 </motion.div>
 
                 <motion.h1
@@ -175,9 +183,9 @@ const HomePage = () => {
                   transition={{ delay: 0.32, duration: 0.7 }}
                   className="text-base sm:text-xl lg:text-2xl text-white/88 mb-8 sm:mb-10 max-w-[760px] leading-[1.55]"
                 >
-                  A distinct taste that rivals top global brands.
+                  Soft drinks, snacks and groceries, sold by the carton.
                   <span className="block mt-1">
-                    Quality, value, and ethics — in every sip.
+                    Pick your products and we'll agree the price with you on WhatsApp.
                   </span>
                 </motion.p>
 
@@ -194,11 +202,22 @@ const HomePage = () => {
                       className="group w-full sm:min-w-[240px] px-8 sm:px-10 py-4 sm:py-5 bg-mojo-red hover:bg-[#A31B21] text-white text-base sm:text-[1.15rem] font-bold rounded-2xl transition-all duration-300 shadow-[0_20px_45px_rgba(196,33,40,0.38)]"
                     >
                       <span className="inline-flex items-center justify-center gap-3">
-                        Get Your Mojo
+                        Request a quote
                         <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                       </span>
                     </motion.button>
                   </Link>
+                  {whatsapp && (
+                    <a
+                      href={buildWhatsAppUrl(whatsapp, "Hello! I'd like a quote for your products.")}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-4 sm:py-5 rounded-2xl border border-white/30 bg-white/5 text-white text-base sm:text-[1.15rem] font-bold backdrop-blur-sm transition-colors hover:bg-white/15"
+                    >
+                      <MessageCircle className="w-5 h-5" />
+                      Chat on WhatsApp
+                    </a>
+                  )}
                 </motion.div>
 
                 <motion.div
@@ -212,12 +231,12 @@ const HomePage = () => {
                     Bold premium taste
                   </div>
                   <div className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-mojo-red" />
-                    Quality assured
+                    <Package className="w-4 h-4 text-mojo-red" />
+                    Sold by the carton
                   </div>
                   <div className="flex items-center gap-2">
-                    <Truck className="w-4 h-4 text-mojo-red" />
-                    Fast delivery
+                    <MessageCircle className="w-4 h-4 text-mojo-red" />
+                    Quotes on WhatsApp
                   </div>
                 </motion.div>
               </motion.div>
@@ -310,33 +329,34 @@ const HomePage = () => {
         </section>
       )}
 
-{/* Product Cards */}
-<section className="bg-gradient-to-b from-[#050505] to-[#0a0a0a] overflow-x-clip overflow-y-visible pb-20 pt-12 relative z-30">
-  <div className="flex justify-center items-end gap-2 sm:gap-6 lg:gap-10 max-w-7xl mx-auto px-4 -mt-12 sm:-mt-24 lg:-mt-32">
-    {[
-      { src: "/images/product-naga.webp",    rotate: -8, y: 30, scale: 0.9, z: 1 },
-      { src: "/images/product-zero.webp",    rotate:  0, y:  0, scale: 1.1, z: 5 },
-      { src: "/images/product-classic.webp", rotate:  8, y: 30, scale: 0.9, z: 1 },
-    ].map((card, i) => (
-      <motion.div
-        key={i}
-        className="w-1/3 max-w-[280px] sm:max-w-[340px] lg:max-w-[420px] cursor-pointer relative group"
-        style={{ zIndex: card.z }}
-        initial={{ rotate: card.rotate, y: card.y, scale: card.scale }}
-        animate={{ rotate: card.rotate, y: card.y, scale: card.scale }}
-        whileHover={{ rotate: 0, y: -24, scale: 1.15, zIndex: 10, transition: { duration: 0.4, ease: "easeOut" } }}
-      >
-        <div className="h-[320px] sm:h-[420px] lg:h-[540px] flex items-end justify-center">
+{/* Product strip: three equal cards, same size and shape on every screen */}
+<section className="bg-[#0a0a0a] py-12 sm:py-16">
+  <div className="max-w-5xl mx-auto px-4">
+    <div className="text-center mb-8 sm:mb-10">
+      <h2 className="text-2xl sm:text-3xl font-display font-bold text-white">The Mojo range</h2>
+      <p className="mt-2 text-sm sm:text-base text-white/60">Bold flavours, sold by the carton.</p>
+    </div>
+    <div className="grid grid-cols-3 gap-3 sm:gap-6">
+      {[
+        { src: '/images/product-naga.webp', alt: 'Mojo Naga with a burger' },
+        { src: '/images/product-zero.webp', alt: 'Mojo can: fit is on' },
+        { src: '/images/product-classic.webp', alt: 'Mojo can with a red splash' },
+      ].map((card, i) => (
+        <Link
+          key={card.src}
+          to="/shop"
+          className={`group block overflow-hidden rounded-xl sm:rounded-2xl border border-white/10 bg-black shadow-lg shadow-black/40 transition-all duration-300 hover:-translate-y-1 hover:border-mojo-red/50 ${i === 1 ? 'sm:-translate-y-3' : ''}`}
+        >
           <img
             src={card.src}
-            alt="Mojo product"
+            alt={card.alt}
             loading="lazy"
             decoding="async"
-            className="h-full w-auto object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)] transition-all duration-500 group-hover:drop-shadow-[0_30px_50px_rgba(196,33,40,0.3)]"
+            className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-        </div>
-      </motion.div>
-    ))}
+        </Link>
+      ))}
+    </div>
   </div>
 </section>
 {/* Ribon */}
