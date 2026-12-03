@@ -48,9 +48,12 @@ export const submitInquiry = async ({ items, buyer, notes, whatsappNumber, siteN
   });
   const url = buildWhatsAppUrl(whatsappNumber, message);
 
-  // Popup blockers can reject window.open after an await — fall back to same-tab navigation
-  const win = window.open(url, '_blank', 'noopener');
-  if (!win) window.location.href = url;
+  // Popup blockers can reject window.open after an await — then fall back to same-tab navigation.
+  // Do NOT pass 'noopener' as a window feature: it makes window.open always return null, which
+  // made us think the popup was blocked and open WhatsApp a second time in this tab.
+  const win = window.open(url, '_blank');
+  if (win) win.opener = null; // same protection as noopener, without hiding the result
+  else window.location.href = url;
 
   return { inquiry, url };
 };
