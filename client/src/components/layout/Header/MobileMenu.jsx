@@ -48,7 +48,7 @@ const MobileMenu = () => {
               key={link.path}
               to={link.path}
               onClick={closeMobileMenu}
-              className="flex items-center justify-between px-6 py-3.5 text-mojo-gray-800 hover:bg-mojo-gray-50 hover:text-mojo-red transition-colors font-medium"
+              className="flex items-center justify-between px-6 py-3.5 text-mojo-gray-800 hover:bg-mojo-gray-50 hover:text-mojo-gray-900 transition-colors font-medium"
             >
               {link.label}
               <ChevronRight className="w-4 h-4 text-mojo-gray-400" />
@@ -65,7 +65,7 @@ const MobileMenu = () => {
               <Link
                 to="/account/profile"
                 onClick={closeMobileMenu}
-                className="flex items-center gap-2 py-2 text-mojo-gray-700 hover:text-mojo-red transition-colors"
+                className="flex items-center gap-2 py-2 text-mojo-gray-700 hover:text-mojo-gray-900 transition-colors"
               >
                 <User className="w-4 h-4" /> My Account
               </Link>
@@ -73,7 +73,7 @@ const MobileMenu = () => {
                 <Link
                   to="/admin/dashboard"
                   onClick={closeMobileMenu}
-                  className="flex items-center gap-2 py-2 text-mojo-gray-700 hover:text-mojo-red transition-colors"
+                  className="flex items-center gap-2 py-2 text-mojo-gray-700 hover:text-mojo-gray-900 transition-colors"
                 >
                   <LayoutDashboard className="w-4 h-4" /> Admin Dashboard
                 </Link>
@@ -97,7 +97,7 @@ const MobileMenu = () => {
               <Link
                 to="/register"
                 onClick={closeMobileMenu}
-                className="block w-full text-center py-2.5 border-2 border-mojo-red text-mojo-red rounded-lg font-semibold hover:bg-mojo-red hover:text-white transition-colors"
+                className="block w-full text-center py-2.5 border-2 border-mojo-gray-300 text-mojo-gray-800 rounded-lg font-semibold hover:bg-mojo-gray-100 transition-colors"
               >
                 Register
               </Link>

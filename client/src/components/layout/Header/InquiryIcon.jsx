@@ -9,10 +9,11 @@ const InquiryIcon = () => {
   return (
     <Link
       to="/inquiry"
-      className="relative p-2 rounded-lg hover:bg-mojo-gray-100 transition-colors group"
+      className="relative flex items-center gap-1.5 p-2 rounded-lg hover:bg-mojo-gray-100 transition-colors group"
       aria-label={`Inquiry list (${itemCount} products)`}
     >
-      <ClipboardList className="w-5 h-5 text-mojo-gray-700 group-hover:text-mojo-red transition-colors" />
+      <ClipboardList className="w-5 h-5 text-mojo-gray-700 group-hover:text-mojo-gray-900 transition-colors" />
+      <span className="hidden lg:inline text-sm font-medium text-mojo-gray-700">Inquiry list</span>
       {itemCount > 0 && (
         <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-mojo-red text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-scale-in">
           {itemCount > 99 ? '99+' : itemCount}

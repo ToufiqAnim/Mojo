@@ -53,7 +53,7 @@ const FeaturedProducts = () => {
             <h2 className="text-2xl sm:text-3xl font-display font-bold text-mojo-gray-900">Our products</h2>
             <p className="mt-2 text-mojo-gray-500">Add what you need to your inquiry list. We'll agree the price on WhatsApp.</p>
           </div>
-          <Link to="/shop" className="inline-flex items-center gap-1.5 font-semibold text-mojo-red hover:underline">
+          <Link to="/shop" className="inline-flex items-center gap-1.5 font-semibold text-mojo-gray-900 hover:underline">
             View all products <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -62,7 +62,7 @@ const FeaturedProducts = () => {
 
         <div className="mt-10 text-center">
           <Link to="/shop">
-            <Button variant="outline" size="lg">
+            <Button variant="dark" size="lg">
               Browse the full range <ArrowRight className="h-5 w-5" />
             </Button>
           </Link>

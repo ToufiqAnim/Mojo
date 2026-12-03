@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom';
-import { ClipboardPlus } from 'lucide-react';
+import { Check, ClipboardPlus } from 'lucide-react';
 import { useInquiryStore } from '@/stores/inquiryStore';
 import { useAuthStore } from '@/stores/authStore';
 
 const ProductCard = ({ product }) => {
   const addItem = useInquiryStore((s) => s.addItem);
+  const inList = useInquiryStore((s) => s.items.some((i) => i.product._id === product._id));
   const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
   const outOfStock = !product.isPreorder && !(product.stock > 0);
+  const minCartons = product.minOrderCartons || 1;
 
   const imageUrl = product.images?.[0]?.url || product.primaryImage ||
     `https://placehold.co/400x400/f5f5f5/999?text=${encodeURIComponent(product.name)}`;
@@ -14,11 +16,11 @@ const ProductCard = ({ product }) => {
   const handleAdd = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    addItem(product, product.minOrderCartons || 1);
+    addItem(product, minCartons);
   };
 
   return (
-    <div className="group relative bg-white rounded-2xl overflow-hidden border border-mojo-gray-100 hover:border-mojo-gray-200 hover:shadow-xl transition-all duration-300">
+    <div className="group relative flex h-full flex-col bg-white rounded-2xl overflow-hidden border border-mojo-gray-100 hover:border-mojo-gray-200 hover:shadow-xl transition-all duration-300">
       {/* Image */}
       <Link to={`/product/${product.slug}`} className="block relative">
         {product.isPreorder && (
@@ -38,7 +40,7 @@ const ProductCard = ({ product }) => {
       </Link>
 
       {/* Info */}
-      <div className="p-4 space-y-2">
+      <div className="flex flex-1 flex-col gap-2 p-4">
         {product.category?.name && (
           <span className="text-xs text-mojo-gray-400 uppercase tracking-wider font-medium">
             {product.category.name}
@@ -46,27 +48,39 @@ const ProductCard = ({ product }) => {
         )}
 
         <Link to={`/product/${product.slug}`} className="block">
-          <h3 className="text-sm font-semibold text-mojo-gray-800 group-hover:text-mojo-red transition-colors line-clamp-2 leading-snug">
+          <h3 className="text-sm font-semibold text-mojo-gray-900 group-hover:underline underline-offset-2 line-clamp-2 min-h-[2.5rem] leading-snug">
             {product.name}
           </h3>
         </Link>
 
-        {product.packSize && (
-          <p className="text-xs text-mojo-gray-400">{product.packSize}</p>
-        )}
+        {/* What a bulk buyer checks first: how it is packed and the smallest order */}
+        <p className="text-xs text-mojo-gray-500">
+          {[product.packSize, `Min. ${minCartons} carton${minCartons === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}
+        </p>
 
-        <div className="pt-2">
+        <div className="mt-auto pt-2">
           {outOfStock ? (
-            <span className="block text-center text-xs font-semibold text-red-600 py-2">Out of stock</span>
+            <span className="block text-center text-xs font-semibold text-mojo-gray-500 py-2">Out of stock</span>
           ) : !isAdmin ? (
-            <button
-              onClick={handleAdd}
-              className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-mojo-red text-white text-sm font-semibold hover:bg-mojo-red-dark transition-all duration-200 shadow-md shadow-mojo-red/25 active:scale-95"
-              aria-label={`Add ${product.name} to inquiry list`}
-            >
-              <ClipboardPlus className="w-4 h-4 shrink-0" />
-              <span className="whitespace-nowrap">Inquire</span>
-            </button>
+            inList ? (
+              <Link
+                to="/inquiry"
+                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-mojo-gray-300 bg-mojo-gray-50 text-mojo-gray-800 text-sm font-semibold hover:bg-mojo-gray-100 transition-colors"
+                aria-label={`${product.name} is in your inquiry list. View the list`}
+              >
+                <Check className="w-4 h-4 shrink-0" />
+                <span className="whitespace-nowrap">In your list</span>
+              </Link>
+            ) : (
+              <button
+                onClick={handleAdd}
+                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-mojo-red text-white text-sm font-semibold hover:bg-mojo-red-dark transition-all duration-200 shadow-md shadow-mojo-red/25 active:scale-95"
+                aria-label={`Add ${product.name} to inquiry list`}
+              >
+                <ClipboardPlus className="w-4 h-4 shrink-0" />
+                <span className="whitespace-nowrap">Add to inquiry</span>
+              </button>
+            )
           ) : null}
         </div>
       </div>

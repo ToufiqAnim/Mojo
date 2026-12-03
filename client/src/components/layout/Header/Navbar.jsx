@@ -64,8 +64,8 @@ const Navbar = () => {
                   className={cn(
                     'px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200',
                     location.pathname === link.path
-                      ? 'bg-mojo-red/10 text-mojo-red'
-                      : 'text-mojo-gray-700 hover:bg-mojo-gray-100 hover:text-mojo-red'
+                      ? 'bg-mojo-gray-100 text-mojo-gray-900'
+                      : 'text-mojo-gray-700 hover:bg-mojo-gray-100 hover:text-mojo-gray-900'
                   )}
                 >
                   {link.label}
@@ -85,8 +85,8 @@ const Navbar = () => {
                       onClick={() => setUserMenuOpen(!userMenuOpen)}
                       className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-mojo-gray-100 transition-colors text-sm font-medium text-mojo-gray-700"
                     >
-                      <div className="w-7 h-7 rounded-full bg-mojo-red/10 flex items-center justify-center">
-                        <span className="text-xs font-bold text-mojo-red">
+                      <div className="w-7 h-7 rounded-full bg-mojo-gray-100 flex items-center justify-center">
+                        <span className="text-xs font-bold text-mojo-gray-800">
                           {user?.name?.charAt(0)?.toUpperCase()}
                         </span>
                       </div>
@@ -104,14 +104,14 @@ const Navbar = () => {
                           </div>
                           <Link
                             to="/account/profile"
-                            className="flex items-center gap-2 px-4 py-2.5 text-sm text-mojo-gray-700 hover:bg-mojo-gray-50 hover:text-mojo-red transition-colors"
+                            className="flex items-center gap-2 px-4 py-2.5 text-sm text-mojo-gray-700 hover:bg-mojo-gray-50 hover:text-mojo-gray-900 transition-colors"
                           >
                             <User className="w-4 h-4" /> My Account
                           </Link>
                           {user?.role === 'admin' && (
                             <Link
                               to="/admin/dashboard"
-                              className="flex items-center gap-2 px-4 py-2.5 text-sm text-mojo-gray-700 hover:bg-mojo-gray-50 hover:text-mojo-red transition-colors"
+                              className="flex items-center gap-2 px-4 py-2.5 text-sm text-mojo-gray-700 hover:bg-mojo-gray-50 hover:text-mojo-gray-900 transition-colors"
                             >
                               <LayoutDashboard className="w-4 h-4" /> Admin Dashboard
                             </Link>
@@ -132,7 +132,7 @@ const Navbar = () => {
                   <div className="flex items-center gap-2">
                     <Link
                       to="/login"
-                      className="px-4 py-2 text-sm font-medium text-mojo-gray-700 hover:text-mojo-red transition-colors"
+                      className="px-4 py-2 text-sm font-medium text-mojo-gray-700 hover:text-mojo-gray-900 transition-colors"
                     >
                       Log In
                     </Link>

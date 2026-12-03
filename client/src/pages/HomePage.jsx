@@ -5,8 +5,6 @@ import { ArrowRight, Truck, Shield, Sparkles, MessageCircle, Package } from 'luc
 
 import Button from '@/components/common/Button';
 import SEO from '@/components/common/SEO';
-import { useSettingsStore } from '@/stores/settingsStore';
-import { buildWhatsAppUrl } from '@/utils/whatsapp';
 import CategoryTiles from '@/components/home/CategoryTiles';
 import FeaturedProducts from '@/components/home/FeaturedProducts';
 
@@ -41,7 +39,8 @@ import FeaturedProducts from '@/components/home/FeaturedProducts';
 const HomePage = () => {
   // The image hero is now only a fallback if the video file fails to load (see onError on the <video>)
   const [useVideoHero, setUseVideoHero] = useState(true);
-  const whatsapp = useSettingsStore((st) => st.settings?.whatsappNumber);
+  // The three range pictures open the drinks category; the shop turns the slug into the category id
+  const drinksLink = '/shop?category=drinks-beverages';
 
   const floatIce = {
     animate: {
@@ -119,7 +118,6 @@ const HomePage = () => {
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,0,0,0.82)_0%,rgba(18,0,0,0.62)_28%,rgba(0,0,0,0.22)_55%,rgba(0,0,0,0.04)_100%)] sm:bg-[linear-gradient(90deg,rgba(15,0,0,0.78)_0%,rgba(18,0,0,0.56)_26%,rgba(0,0,0,0.18)_52%,rgba(0,0,0,0.03)_100%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_25%,rgba(196,33,40,0.30),transparent_34%),radial-gradient(circle_at_72%_28%,rgba(255,120,30,0.08),transparent_28%)]" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
-          <div className="absolute inset-0 bg-black/40 lg:bg-black/25" />
 
           <div className="absolute -top-10 -left-24 w-[28rem] h-[28rem] sm:w-[34rem] sm:h-[34rem] bg-mojo-red/20 blur-[110px] sm:blur-[140px]" />
 
@@ -149,7 +147,7 @@ const HomePage = () => {
                   className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border border-[#ff5a5a]/35 bg-[#a5181d]/25 text-white text-sm sm:text-base font-semibold backdrop-blur-md mb-6 sm:mb-8 shadow-[0_0_30px_rgba(196,33,40,0.2)]"
                 >
                   <span>🍁</span>
-                  Wholesale cartons for Canada
+                  Now Available in Canada
                 </motion.div>
 
                 <motion.h1
@@ -183,9 +181,9 @@ const HomePage = () => {
                   transition={{ delay: 0.32, duration: 0.7 }}
                   className="text-base sm:text-xl lg:text-2xl text-white/88 mb-8 sm:mb-10 max-w-[760px] leading-[1.55]"
                 >
-                  Soft drinks, snacks and groceries, sold by the carton.
+                  A distinct taste that rivals top global brands.
                   <span className="block mt-1">
-                    Pick your products and we'll agree the price with you on WhatsApp.
+                    Quality, value, and ethics — in every sip.
                   </span>
                 </motion.p>
 
@@ -202,22 +200,11 @@ const HomePage = () => {
                       className="group w-full sm:min-w-[240px] px-8 sm:px-10 py-4 sm:py-5 bg-mojo-red hover:bg-[#A31B21] text-white text-base sm:text-[1.15rem] font-bold rounded-2xl transition-all duration-300 shadow-[0_20px_45px_rgba(196,33,40,0.38)]"
                     >
                       <span className="inline-flex items-center justify-center gap-3">
-                        Request a quote
+                        Get Your Mojo
                         <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                       </span>
                     </motion.button>
                   </Link>
-                  {whatsapp && (
-                    <a
-                      href={buildWhatsAppUrl(whatsapp, "Hello! I'd like a quote for your products.")}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-4 sm:py-5 rounded-2xl border border-white/30 bg-white/5 text-white text-base sm:text-[1.15rem] font-bold backdrop-blur-sm transition-colors hover:bg-white/15"
-                    >
-                      <MessageCircle className="w-5 h-5" />
-                      Chat on WhatsApp
-                    </a>
-                  )}
                 </motion.div>
 
                 <motion.div
@@ -231,12 +218,12 @@ const HomePage = () => {
                     Bold premium taste
                   </div>
                   <div className="flex items-center gap-2">
-                    <Package className="w-4 h-4 text-mojo-red" />
-                    Sold by the carton
+                    <Shield className="w-4 h-4 text-mojo-red" />
+                    Quality assured
                   </div>
                   <div className="flex items-center gap-2">
-                    <MessageCircle className="w-4 h-4 text-mojo-red" />
-                    Quotes on WhatsApp
+                    <Truck className="w-4 h-4 text-mojo-red" />
+                    Fast delivery
                   </div>
                 </motion.div>
               </motion.div>
@@ -344,8 +331,8 @@ const HomePage = () => {
       ].map((card, i) => (
         <Link
           key={card.src}
-          to="/shop"
-          className={`group block overflow-hidden rounded-xl sm:rounded-2xl border border-white/10 bg-black shadow-lg shadow-black/40 transition-all duration-300 hover:-translate-y-1 hover:border-mojo-red/50 ${i === 1 ? 'sm:-translate-y-3' : ''}`}
+          to={drinksLink}
+          className={`group block overflow-hidden rounded-xl sm:rounded-2xl border border-white/10 bg-black shadow-lg shadow-black/40 transition-all duration-300 hover:-translate-y-1 hover:border-white/40 ${i === 1 ? 'sm:-translate-y-3' : ''}`}
         >
           <img
             src={card.src}
@@ -379,8 +366,8 @@ const HomePage = () => {
                 key={i}
                 className="flex flex-col items-center text-center gap-2 py-2"
               >
-                <div className="w-12 h-12 rounded-xl bg-mojo-red/5 flex items-center justify-center">
-                  <item.icon className="w-5 h-5 text-mojo-red" />
+                <div className="w-12 h-12 rounded-xl bg-mojo-gray-100 flex items-center justify-center">
+                  <item.icon className="w-5 h-5 text-mojo-gray-700" />
                 </div>
                 <h3 className="text-sm font-semibold text-mojo-gray-800">{item.title}</h3>
                 <p className="text-xs text-mojo-gray-500">{item.desc}</p>
@@ -394,7 +381,7 @@ const HomePage = () => {
 
       {/* CTA Section */}
       <section className="relative overflow-hidden">
-        <div className="gradient-red">
+        <div className="bg-mojo-dark">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 text-center relative">
             <h2 className="text-3xl sm:text-4xl font-display font-bold text-white mb-4">
               Ready to Stock Mojo?
@@ -403,7 +390,7 @@ const HomePage = () => {
               Choose your products and send an inquiry. We'll agree the price and delivery with you on WhatsApp.
             </p>
             <Link to="/shop">
-              <Button variant="dark" size="xl">
+              <Button variant="primary" size="xl">
                 Request a Quote
                 <ArrowRight className="w-5 h-5" />
               </Button>

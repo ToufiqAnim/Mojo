@@ -15,22 +15,33 @@ const ShopPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
   const [pagination, setPagination] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
 
   const currentPage = parseInt(searchParams.get('page') || '1', 10);
-  const currentCategory = searchParams.get('category') || '';
+  const categoryParam = searchParams.get('category') || '';
   const currentSort = searchParams.get('sort') || '-createdAt';
+
+  // The link can carry either a category id or its slug (e.g. ?category=drinks-beverages).
+  // Slugs are turned into the id here, so links never depend on database-specific ids.
+  const isCategoryId = /^[a-f0-9]{24}$/i.test(categoryParam);
+  const currentCategory = isCategoryId
+    ? categoryParam
+    : categories.find((c) => c.slug === categoryParam)?._id || '';
+  const waitingForCategories = Boolean(categoryParam) && !isCategoryId && !categoriesLoaded;
 
   useEffect(() => {
     categoryApi.getAll()
       .then((res) => setCategories(res.data.categories))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setCategoriesLoaded(true));
   }, []);
 
   useEffect(() => {
+    if (waitingForCategories) return; // fetch once the slug can be resolved, so we never show the wrong list first
     const fetchProducts = async () => {
       setLoading(true);
       setError(null);
@@ -54,7 +65,7 @@ const ShopPage = () => {
     };
 
     fetchProducts();
-  }, [currentPage, currentCategory, currentSort, searchTerm]);
+  }, [currentPage, currentCategory, currentSort, searchTerm, waitingForCategories]);
 
   const updateParams = (key, value) => {
     const params = new URLSearchParams(searchParams);
