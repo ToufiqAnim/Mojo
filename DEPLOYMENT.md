@@ -2,6 +2,26 @@
 
 Work through this top to bottom on a **staging** site first, then repeat on production.
 
+## Quick path (recommended setup, about an hour once you have the accounts)
+
+| Part | Suggested service | Notes |
+|---|---|---|
+| Database | MongoDB Atlas, free M0 cluster, region near you | Create a database user with its own password. Name the database in the connection string, e.g. `.../mojo?retryWrites=true`. |
+| Backend (Node API) | Render, Railway or Fly.io | Root folder `server`, build `npm ci --omit=dev`, start `npm start`, health check path `/api/health`. Free tiers usually **sleep when idle**, so the first visitor waits; for a business site use a small always-on paid plan (check current pricing). |
+| Frontend (static) | Cloudflare Pages, Netlify or Vercel | Root folder `client`, build `npm run build`, output `dist`. `public/_redirects` (Netlify, Cloudflare) and `vercel.json` (Vercel) already make refreshes on `/shop` or `/admin/...` work. |
+| Domain | Any registrar | `www.yourdomain` for the site and `api.yourdomain` for the API, so the login cookie can stay `SameSite=Strict`. |
+
+Steps:
+1. **Atlas:** create the cluster, a database user, and allow network access. Hosts with changing IPs need `0.0.0.0/0`; with a strong password that is acceptable on the free tier.
+2. **Backend:** deploy `server/`, paste the variables from section 2, and open `https://<api>/api/health`.
+3. **Check the variables before and after you deploy:** `npm run check:env -- path\to\copy-of-production.env` (in `server/`). Fix every ❌. Run `npm run check:env` on the host too. It never prints secrets.
+4. **Frontend:** set `VITE_API_URL=https://<api>/api` as a **build-time** variable, build, deploy. If you change it you must rebuild.
+5. **Your current data:** your working data lives in the database named `test`. To move it: `npm run backup` against the old database, put the NEW connection string in `server/.env`, then `npm run restore -- <backup-folder> --yes`. Do not reuse the development `JWT_SECRET` in production.
+6. **First admin:** register on the live site, then set that user's `role` to `admin` in Atlas (section 5). Never run the seed script there.
+7. Work through sections 5 to 8 below on the staging site first.
+
+**Staging on the hosts' free addresses** (e.g. `*.onrender.com` and `*.netlify.app`): the site and API are on different domains, so logins will fail with the strict cookie. For staging only, set `COOKIE_SAMESITE=none` on the backend (needs https; `check:env` flags it as a reminder). Remove it once both sit under your own domain.
+
 ## 0. Before anything else
 - [ ] `git init`, make a first commit. Confirm `.env` files are NOT committed (they are in `.gitignore`).
 - [ ] Decide hosting: frontend (static files) + backend (Node 20+) + MongoDB.
@@ -12,7 +32,14 @@ Work through this top to bottom on a **staging** site first, then repeat on prod
 ## 1. Database (MongoDB)
 - [ ] Use a managed MongoDB (e.g. Atlas) with a **dedicated database user** (not admin), strong password.
 - [ ] Restrict network access to your backend host's IP.
-- [ ] Turn on automated backups and test one restore.
+- [ ] Turn on automated backups and test one restore. The free Atlas tier (M0) has **no** automatic backups, so use the built-in script:
+      - `npm run backup` (in `server/`) saves every collection to `backups/mojo-backup-<date>/` and keeps the newest 14
+        (`--keep 30` to change, `--out "D:\path"` to save elsewhere, e.g. a synced cloud folder). Run it daily; on Windows use Task Scheduler,
+        on a server use cron, e.g. `0 3 * * * cd /app/server && npm run backup`.
+      - `npm run restore -- <backup-folder>` shows what a backup holds and changes nothing; add `--yes` to load it into empty collections,
+        and `--yes --drop` to replace existing data. Restart the server afterwards so indexes are rebuilt.
+      - Backups contain customer data and password hashes: store them privately (the `backups/` folder is git-ignored) and copy them off the server.
+      - Try one restore into a scratch database before you rely on it.
 - [ ] **NEVER run `npm run seed` against the live database.** It deletes ALL users, products, categories, settings and pages,
       and creates admin accounts with known passwords (`seed/seedData.js`).
 
@@ -33,6 +60,10 @@ Work through this top to bottom on a **staging** site first, then repeat on prod
 
 - [ ] The server refuses to start in production if `JWT_SECRET` is short or looks like a placeholder.
 - [ ] Email: set up SPF/DKIM/DMARC for your sending domain or reset emails will land in spam.
+      Create an account with a mail provider (e.g. Brevo or Resend), verify your sending address or domain there, copy its SMTP host, port 587,
+      login and SMTP key into `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and set `EMAIL_FROM` to the verified sender.
+      Then run `npm run email:test -- you@yourdomain.com` (in `server/`): it logs in, sends one real message and explains common errors.
+      Also run a password reset and send a test inquiry to confirm the alert arrives (Admin → Settings → inquiry alert email).
 - [ ] Google sign-in: in Google Cloud Console add the redirect URI `https://api.example.com/api/auth/google/callback`
       and the authorised origin of your frontend.
 

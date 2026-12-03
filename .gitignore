@@ -25,6 +25,9 @@ Thumbs.db
 # Uploads (local dev)
 server/uploads/
 
+# Database backups (contain customer data)
+backups/
+
 # Seed / demo data (kept local only)
 server/seed/
 
