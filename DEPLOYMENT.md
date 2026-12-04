@@ -8,7 +8,7 @@ Work through this top to bottom on a **staging** site first, then repeat on prod
 |---|---|---|
 | Database | MongoDB Atlas, free M0 cluster, region near you | Create a database user with its own password. Name the database in the connection string, e.g. `.../mojo?retryWrites=true`. |
 | Backend (Node API) | Render, Railway or Fly.io | Root folder `server`, build `npm ci --omit=dev`, start `npm start`, health check path `/api/health`. Free tiers usually **sleep when idle**, so the first visitor waits; for a business site use a small always-on paid plan (check current pricing). |
-| Frontend (static) | Cloudflare Pages, Netlify or Vercel | Root folder `client`, build `npm run build`, output `dist`. `public/_redirects` (Netlify, Cloudflare) and `vercel.json` (Vercel) already make refreshes on `/shop` or `/admin/...` work. |
+| Frontend (static) | Cloudflare (Workers static assets), Netlify or Vercel | Root folder `client`, build `npm run build`, output `dist`. Cloudflare: `client/wrangler.jsonc` makes refreshes on `/shop` or `/admin/...` work (deploy command `npx wrangler deploy`). Vercel: `vercel.json` does it. For Netlify, add a `client/public/_redirects` file containing `/*  /index.html  200` (do not keep it on Cloudflare, which handles this itself). |
 | Domain | Any registrar | `www.yourdomain` for the site and `api.yourdomain` for the API, so the login cookie can stay `SameSite=Strict`. |
 
 Steps:
