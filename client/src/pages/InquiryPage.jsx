@@ -160,7 +160,7 @@ const InquiryPage = () => {
           <form onSubmit={handleSubmit} className="lg:col-span-2 min-w-0 space-y-4 bg-white rounded-xl border border-mojo-gray-100 p-5 h-fit">
             <h2 className="font-semibold text-mojo-gray-900">Your details</h2>
             <Input id="inq-name" label="Name *" name="name" value={value('name')} onChange={handleChange} maxLength={100} />
-            <Input id="inq-phone" label="Phone *" name="phone" value={value('phone')} onChange={handleChange} maxLength={30} />
+            <Input id="inq-phone" label="Phone (WhatsApp) *" name="phone" value={value('phone')} onChange={handleChange} maxLength={30} />
             <Input id="inq-company" label="Company" name="company" value={value('company')} onChange={handleChange} maxLength={150} />
             <Input id="inq-city" label="City" name="city" value={value('city')} onChange={handleChange} maxLength={100} />
             <div>

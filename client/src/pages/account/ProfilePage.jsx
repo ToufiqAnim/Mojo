@@ -84,7 +84,7 @@ const ProfilePage = () => {
           <form onSubmit={handleProfileSave} className="space-y-4 max-w-lg">
             <Input id="profile-name" label="Full Name" name="name" value={form.name} onChange={handleChange} error={errors.name} />
             <Input id="profile-email" label="Email" type="email" value={form.email} disabled className="bg-mojo-gray-50 cursor-not-allowed" />
-            <Input id="profile-phone" label="Phone (optional)" name="phone" value={form.phone} onChange={handleChange} />
+            <Input id="profile-phone" label="Phone (WhatsApp)" name="phone" value={form.phone} onChange={handleChange} />
             <Button type="submit" loading={loading}>
               <Save className="w-4 h-4" /> Save Changes
             </Button>
