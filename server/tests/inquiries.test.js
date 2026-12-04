@@ -59,8 +59,18 @@ describe('inquiries', () => {
       assert.equal(res.body.data.inquiry.items[0].cartons, 13);
     });
 
+    it('requires a usable phone number, because the conversation continues on WhatsApp', async () => {
+      const post = (phone) => guest.post('/inquiries', { items: [line(data.lemon, 1)], buyer: { name: 'No Phone', ...(phone === undefined ? {} : { phone }) } });
+      assert.equal((await post(undefined)).status, 400);
+      assert.equal((await post('')).status, 400);
+      assert.equal((await post('n/a')).status, 400);
+      assert.equal((await post('12345')).status, 400);
+      assert.equal((await post('1'.repeat(16))).status, 400);
+      assert.equal((await post('+1 (416) 555-0100')).status, 201);
+    });
+
     it('requires a name', async () => {
-      const res = await guest.post('/inquiries', { items: [line(data.lemon, 1)], buyer: { phone: '1' } });
+      const res = await guest.post('/inquiries', { items: [line(data.lemon, 1)], buyer: { phone: '+1 416 555 0100' } });
       assert.equal(res.status, 422);
     });
   });

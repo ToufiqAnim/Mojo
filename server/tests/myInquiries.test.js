@@ -29,7 +29,7 @@ describe('my inquiries (buyer view)', () => {
   after(() => app.stop());
 
   const send = (client, productId, cartons, name = 'Buyer') =>
-    client.post('/inquiries', { items: [{ product: String(productId), cartons }], buyer: { name } });
+    client.post('/inquiries', { items: [{ product: String(productId), cartons }], buyer: { name, phone: '+1 416 555 0100' } });
 
   it('needs a login', async () => {
     assert.equal((await guest.get('/inquiries/mine')).status, 401);

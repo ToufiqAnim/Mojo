@@ -36,7 +36,10 @@ const InquiryPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!value('name').trim()) return toast.error('Please enter your name');
-    if (!value('phone').trim()) return toast.error('Please enter your phone number');
+    const phoneDigits = value('phone').replace(/\D/g, '');
+    if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+      return toast.error('Please enter a valid phone number, including the country code');
+    }
 
     setSending(true);
     try {

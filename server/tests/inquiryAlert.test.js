@@ -83,12 +83,12 @@ describe('new-inquiry alerts', () => {
       assert.ok(mail.text.includes('https://wa.me/14165550100'));
     });
 
-    it('omits the WhatsApp link when the buyer gave no usable phone number', async () => {
-      await setAlertEmail('owner@example.com');
-      await inquire(guest, { phone: 'n/a' });
-      await waitForEmail();
-      assert.equal(sent.length, 1);
-      assert.ok(!sent[0].html.includes('wa.me'));
+    it('only builds a WhatsApp link from a usable phone number', () => {
+      const { phoneDigits } = require('../src/services/inquiryAlert.service');
+      assert.equal(phoneDigits('+1 (416) 555-0100'), '14165550100');
+      assert.equal(phoneDigits('n/a'), null);
+      assert.equal(phoneDigits('12345'), null);
+      assert.equal(phoneDigits(undefined), null);
     });
 
     it('escapes buyer-supplied text so it cannot inject markup into the email', async () => {

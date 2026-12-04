@@ -69,6 +69,12 @@ exports.createInquiry = asyncHandler(async (req, res) => {
     city: buyer.city,
   };
 
+  // The conversation continues on WhatsApp, so a usable phone number is required (checked here, not only in the browser)
+  const phoneDigits = String(buyerData.phone || '').replace(/\D/g, '');
+  if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+    throw AppError.badRequest('Please enter a valid phone number, including the country code');
+  }
+
   let inquiry;
   for (let attempt = 0; ; attempt++) {
     try {
