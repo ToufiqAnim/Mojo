@@ -73,7 +73,7 @@ const DashboardPage = () => {
         const [statsRes, productsRes, usersRes] = await Promise.all([
           inquiryApi.getStats(),
           productApi.getAllAdmin({ limit: 1 }).catch(() => ({ pagination: { total: 0 } })),
-          userApi.getAll({ limit: 1 }).catch(() => ({ pagination: { total: 0 } })),
+          userApi.getAll({ limit: 1, role: 'customer' }).catch(() => ({ pagination: { total: 0 } })),
         ]);
         setData({
           inquiries: statsRes.data.stats,

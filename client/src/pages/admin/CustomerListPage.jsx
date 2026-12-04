@@ -21,7 +21,8 @@ const CustomerListPage = () => {
   }
 
   const { data, loading } = useAsyncData(async () => {
-    const params = { page, limit: 20 };
+    // Only buyers belong on this page; admins are not customers
+    const params = { page, limit: 20, role: 'customer' };
     if (debouncedSearch) params.search = debouncedSearch;
     const res = await userApi.getAll(params);
     return { users: res.users || res.data?.users || [], pagination: res.pagination || {} };
