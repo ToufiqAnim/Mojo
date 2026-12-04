@@ -79,7 +79,7 @@ const HomePage = () => {
         /* =========================
            VIDEO HERO
         ========================= */
-        <section className="relative overflow-hidden bg-[#050505] min-h-[720px] sm:min-h-[820px] lg:min-h-screen flex items-center">
+        <section className="relative overflow-hidden bg-[#050505] min-h-[560px] sm:min-h-[820px] lg:min-h-screen flex items-center">
           <div className="absolute inset-0 overflow-hidden">
             <video
               autoPlay
@@ -92,9 +92,9 @@ const HomePage = () => {
                 absolute
                 top-1/2 left-1/2
                 -translate-x-1/2 -translate-y-1/2
-                min-w-full min-h-full
-                object-none
-                scale-[1.2] sm:scale-[1.05] lg:scale-[1.1]
+                w-full h-full object-cover
+                sm:w-auto sm:h-auto sm:min-w-full sm:min-h-full sm:object-none
+                sm:scale-[1.05] lg:scale-[1.1]
               "
               onError={() => setUseVideoHero(false)}
             >
@@ -118,6 +118,8 @@ const HomePage = () => {
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,0,0,0.82)_0%,rgba(18,0,0,0.62)_28%,rgba(0,0,0,0.22)_55%,rgba(0,0,0,0.04)_100%)] sm:bg-[linear-gradient(90deg,rgba(15,0,0,0.78)_0%,rgba(18,0,0,0.56)_26%,rgba(0,0,0,0.18)_52%,rgba(0,0,0,0.03)_100%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_25%,rgba(196,33,40,0.30),transparent_34%),radial-gradient(circle_at_72%_28%,rgba(255,120,30,0.08),transparent_28%)]" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
+          {/* Phones: the text is centred over the video, so darken it evenly for readability */}
+          <div className="absolute inset-0 bg-black/45 sm:hidden" />
 
           <div className="absolute -top-10 -left-24 w-[28rem] h-[28rem] sm:w-[34rem] sm:h-[34rem] bg-mojo-red/20 blur-[110px] sm:blur-[140px]" />
 
@@ -132,7 +134,7 @@ const HomePage = () => {
             className="absolute top-[30%] left-[75%] w-3 h-3 rounded-full bg-mojo-red/70 blur-[1px]"
           />
 
-          <div className="relative w-full max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-20 lg:py-24">
+          <div className="relative w-full max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-10 py-12 sm:py-20 lg:py-24">
             <div className="grid lg:grid-cols-2 gap-8 items-center">
               <motion.div
                 initial={{ opacity: 0, x: -40 }}
