@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { X, ChevronRight, User, LogOut, LayoutDashboard } from 'lucide-react';
+import { X, ChevronRight, User, LogOut, LayoutDashboard, MessageCircle } from 'lucide-react';
+import CountBadge from './CountBadge';
 import { useUIStore } from '@/stores/uiStore';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -9,7 +10,7 @@ const navLinks = [
   { label: 'About Us', path: '/about-us' },
 ];
 
-const MobileMenu = () => {
+const MobileMenu = ({ newInquiries = 0 }) => {
   const { mobileMenuOpen, closeMobileMenu } = useUIStore();
   const { isAuthenticated, user, logout } = useAuthStore();
 
@@ -69,6 +70,16 @@ const MobileMenu = () => {
               >
                 <User className="w-4 h-4" /> My Account
               </Link>
+              {user?.role === 'admin' && (
+                <Link
+                  to="/admin/inquiries"
+                  onClick={closeMobileMenu}
+                  className="flex items-center gap-2 py-2 text-mojo-gray-700 hover:text-mojo-gray-900 transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" /> Inquiries
+                  <CountBadge count={newInquiries} className="ml-auto" />
+                </Link>
+              )}
               {user?.role === 'admin' && (
                 <Link
                   to="/admin/dashboard"

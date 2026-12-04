@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, User, LogOut, ChevronDown, LayoutDashboard } from 'lucide-react';
+import { Menu, User, LogOut, ChevronDown, LayoutDashboard, MessageCircle } from 'lucide-react';
+import { useNewInquiryCount } from '@/hooks/useNewInquiryCount';
+import CountBadge from './CountBadge';
 import { useAuthStore } from '@/stores/authStore';
 import { useUIStore } from '@/stores/uiStore';
 import InquiryIcon from './InquiryIcon';
@@ -18,6 +20,8 @@ const Navbar = () => {
   const { isAuthenticated, user, logout } = useAuthStore();
   const { toggleMobileMenu } = useUIStore();
   const location = useLocation();
+  // New inquiries for the shop owner; only admins ask the server for this
+  const newInquiries = useNewInquiryCount(isAuthenticated && user?.role === 'admin');
   const [scrolled, setScrolled] = useState(false);
   // The menu is "open for" one page; navigating elsewhere closes it without needing an effect
   const [userMenuPath, setUserMenuPath] = useState(null);
@@ -44,10 +48,11 @@ const Navbar = () => {
             {/* Mobile menu toggle */}
             <button
               onClick={toggleMobileMenu}
-              className="lg:hidden p-2 rounded-lg hover:bg-mojo-gray-100"
+              className="lg:hidden relative p-2 rounded-lg hover:bg-mojo-gray-100"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
+              <CountBadge count={newInquiries} className="absolute top-0 right-0" />
             </button>
 
             {/* Logo */}
@@ -75,7 +80,8 @@ const Navbar = () => {
 
             {/* Right actions */}
             <div className="flex items-center gap-1">
-              <InquiryIcon />
+              {/* Admins cannot send inquiries, so they don't need the inquiry list */}
+              {user?.role !== 'admin' && <InquiryIcon />}
 
               {/* Desktop user menu */}
               <div className="hidden lg:block relative">
@@ -85,10 +91,11 @@ const Navbar = () => {
                       onClick={() => setUserMenuOpen(!userMenuOpen)}
                       className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-mojo-gray-100 transition-colors text-sm font-medium text-mojo-gray-700"
                     >
-                      <div className="w-7 h-7 rounded-full bg-mojo-gray-100 flex items-center justify-center">
+                      <div className="relative w-7 h-7 rounded-full bg-mojo-gray-100 flex items-center justify-center">
                         <span className="text-xs font-bold text-mojo-gray-800">
                           {user?.name?.charAt(0)?.toUpperCase()}
                         </span>
+                        <CountBadge count={newInquiries} className="absolute -top-1.5 -right-1.5 ring-2 ring-white" />
                       </div>
                       <span className="max-w-[100px] truncate">{user?.name?.split(' ')[0]}</span>
                       <ChevronDown className={cn('w-3.5 h-3.5 transition-transform', userMenuOpen && 'rotate-180')} />
@@ -108,6 +115,15 @@ const Navbar = () => {
                           >
                             <User className="w-4 h-4" /> My Account
                           </Link>
+                          {user?.role === 'admin' && (
+                            <Link
+                              to="/admin/inquiries"
+                              className="flex items-center gap-2 px-4 py-2.5 text-sm text-mojo-gray-700 hover:bg-mojo-gray-50 hover:text-mojo-gray-900 transition-colors"
+                            >
+                              <MessageCircle className="w-4 h-4" /> Inquiries
+                              <CountBadge count={newInquiries} className="ml-auto" />
+                            </Link>
+                          )}
                           {user?.role === 'admin' && (
                             <Link
                               to="/admin/dashboard"
@@ -149,7 +165,7 @@ const Navbar = () => {
           </div>
         </div>
       </header>
-      <MobileMenu />
+      <MobileMenu newInquiries={newInquiries} />
     </>
   );
 };

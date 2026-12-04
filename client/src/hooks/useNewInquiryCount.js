@@ -9,7 +9,7 @@ const POLL_MS = 60_000;
  * and straight away when the inquiries page changes something
  * (it dispatches a window "inquiries:changed" event).
  */
-export const useNewInquiryCount = () => {
+export const useNewInquiryCount = (enabled = true) => {
   const [count, setCount] = useState(0);
 
   const refresh = useCallback(async () => {
@@ -22,6 +22,7 @@ export const useNewInquiryCount = () => {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return undefined; // e.g. visitors and customers never ask for the admin count
     refresh(); // eslint-disable-line react-hooks/set-state-in-effect -- state is set after the request finishes
     const timer = setInterval(() => {
       if (document.visibilityState === 'visible') refresh();
@@ -33,7 +34,7 @@ export const useNewInquiryCount = () => {
       window.removeEventListener('focus', refresh);
       window.removeEventListener('inquiries:changed', refresh);
     };
-  }, [refresh]);
+  }, [refresh, enabled]);
 
-  return count;
+  return enabled ? count : 0;
 };
