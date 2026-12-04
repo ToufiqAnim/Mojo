@@ -60,6 +60,8 @@ class AuthService {
     try {
       await emailService.sendPasswordResetEmail(email, resetToken);
     } catch (err) {
+      // Log the real reason (e.g. SMTP timeout / blocked port) so it shows up in the host's logs
+      console.error('Password reset email failed:', err.message);
       user.passwordResetToken = undefined;
       user.passwordResetExpires = undefined;
       await user.save({ validateBeforeSave: false });

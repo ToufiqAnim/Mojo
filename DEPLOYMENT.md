@@ -62,6 +62,8 @@ Steps:
 - [ ] Email: set up SPF/DKIM/DMARC for your sending domain or reset emails will land in spam.
       Create an account with a mail provider (e.g. Brevo or Resend), verify your sending address or domain there, copy its SMTP host, port 587,
       login and SMTP key into `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and set `EMAIL_FROM` to the verified sender.
+      **On Render's free plan use `SMTP_PORT=2525`.** The usual ports (587, 465, 25) are blocked there, so password-reset emails fail with
+      "Failed to send password reset email" even though the same settings work on your own computer. Brevo accepts 2525 everywhere.
       Then run `npm run email:test -- you@yourdomain.com` (in `server/`): it logs in, sends one real message and explains common errors.
       Also run a password reset and send a test inquiry to confirm the alert arrives (Admin → Settings → inquiry alert email).
 - [ ] Google sign-in: in Google Cloud Console add the redirect URI `https://api.example.com/api/auth/google/callback`
