@@ -18,10 +18,15 @@ const { createBackup, pruneBackups, restoreBackup, readManifest } = require('./l
 
 const args = process.argv.slice(2);
 const command = path.basename(process.argv[1]).startsWith('restore') ? 'restore' : args[0] === 'restore' ? 'restore' : 'backup';
-const flag = (name) => args.includes(name);
+// `npm run restore -- folder --yes` in PowerShell: npm keeps options like --yes for itself and does not pass them on,
+// but it exposes them as npm_config_<name> environment variables, so look there too.
+const fromNpm = (name) => process.env[`npm_config_${name.replace(/^--/, '').replace(/-/g, '_')}`];
+const flag = (name) => args.includes(name) || ['true', '1'].includes(fromNpm(name));
 const option = (name) => {
   const i = args.indexOf(name);
-  return i >= 0 ? args[i + 1] : undefined;
+  if (i >= 0) return args[i + 1];
+  const viaNpm = fromNpm(name);
+  return viaNpm && viaNpm !== 'true' ? viaNpm : undefined;
 };
 
 const defaultOut = path.join(__dirname, '../../backups');
