@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Check, ClipboardPlus } from 'lucide-react';
 import { useInquiryStore } from '@/stores/inquiryStore';
 import { useAuthStore } from '@/stores/authStore';
+import { PRODUCT_PLACEHOLDER } from '@/utils/placeholder';
 
 const ProductCard = ({ product }) => {
   const addItem = useInquiryStore((s) => s.addItem);
@@ -10,8 +11,7 @@ const ProductCard = ({ product }) => {
   const outOfStock = !product.isPreorder && !(product.stock > 0);
   const minCartons = product.minOrderCartons || 1;
 
-  const imageUrl = product.images?.[0]?.url || product.primaryImage ||
-    `https://placehold.co/400x400/f5f5f5/999?text=${encodeURIComponent(product.name)}`;
+  const imageUrl = product.images?.[0]?.url || product.primaryImage || PRODUCT_PLACEHOLDER;
 
   const handleAdd = (e) => {
     e.preventDefault();
@@ -29,11 +29,13 @@ const ProductCard = ({ product }) => {
           </span>
         )}
 
-        <div className="aspect-square overflow-hidden bg-mojo-gray-50 p-4">
+        {/* Same square box for every product. mix-blend-multiply lets a photo's white background melt into the
+            light grey, so photos with slightly different backgrounds look more alike. */}
+        <div className="aspect-square overflow-hidden bg-mojo-gray-50 p-5">
           <img
             src={imageUrl}
             alt={product.name}
-            className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-110"
+            className="w-full h-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
             loading="lazy"
           />
         </div>

@@ -6,6 +6,7 @@ import { useInquiryStore } from '@/stores/inquiryStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useAuthStore } from '@/stores/authStore';
 import { submitInquiry } from '@/utils/whatsapp';
+import { PRODUCT_PLACEHOLDER } from '@/utils/placeholder';
 import QuantitySelector from '@/components/product/QuantitySelector';
 import Breadcrumb from '@/components/common/Breadcrumb';
 import Button from '@/components/common/Button';
@@ -120,7 +121,7 @@ const InquiryPage = () => {
               <div key={product._id} className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-3 p-4 bg-white rounded-xl border border-mojo-gray-100">
                 <div className="w-16 h-16 rounded-lg bg-mojo-gray-50 overflow-hidden shrink-0">
                   <img
-                    src={product.image || `https://placehold.co/80x80/f5f5f5/999?text=P`}
+                    src={product.image || PRODUCT_PLACEHOLDER}
                     alt=""
                     className="w-full h-full object-contain p-1"
                   />

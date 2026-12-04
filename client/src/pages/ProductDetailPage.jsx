@@ -8,6 +8,7 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import { useAuthStore } from '@/stores/authStore';
 import { submitInquiry } from '@/utils/whatsapp';
 import { sanitizeHtml } from '@/utils/sanitizeHtml';
+import { PRODUCT_PLACEHOLDER } from '@/utils/placeholder';
 import QuantitySelector from '@/components/product/QuantitySelector';
 import ProductGrid from '@/components/product/ProductGrid';
 import Breadcrumb from '@/components/common/Breadcrumb';
@@ -85,7 +86,7 @@ const ProductDetailPage = () => {
 
   const images = product.images?.length > 0
     ? product.images
-    : [{ url: `https://placehold.co/600x600/f5f5f5/999?text=${encodeURIComponent(product.name)}` }];
+    : [{ url: PRODUCT_PLACEHOLDER }];
 
   const minCartons = product.minOrderCartons || 1;
   const maxCartons = product.isPreorder ? 100000 : product.stock ?? 0;

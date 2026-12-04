@@ -11,6 +11,7 @@ import { formatCurrency } from '@/utils/formatCurrency';
 import { Plus, Edit2, Trash2, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useDebounce } from '@/hooks/useDebounce';
+import { PRODUCT_PLACEHOLDER } from '@/utils/placeholder';
 
 const ProductListPage = () => {
   const navigate = useNavigate();
@@ -98,7 +99,7 @@ const ProductListPage = () => {
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-lg bg-mojo-gray-50 overflow-hidden shrink-0">
                             <img
-                              src={product.images?.[0]?.url || `https://placehold.co/50x50/f5f5f5/999?text=P`}
+                              src={product.images?.[0]?.url || PRODUCT_PLACEHOLDER}
                               alt=""
                               className="w-full h-full object-contain p-0.5"
                             />
