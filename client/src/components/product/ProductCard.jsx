@@ -42,7 +42,7 @@ const ProductCard = ({ product }) => {
       </Link>
 
       {/* Info */}
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
         {product.category?.name && (
           <span className="text-xs text-mojo-gray-400 uppercase tracking-wider font-medium">
             {product.category.name}
@@ -67,20 +67,23 @@ const ProductCard = ({ product }) => {
             inList ? (
               <Link
                 to="/inquiry"
-                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-mojo-gray-300 bg-mojo-gray-50 text-mojo-gray-800 text-sm font-semibold hover:bg-mojo-gray-100 transition-colors"
+                className="w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2.5 rounded-xl border border-mojo-gray-300 bg-mojo-gray-50 text-mojo-gray-800 text-sm font-semibold hover:bg-mojo-gray-100 transition-colors"
                 aria-label={`${product.name} is in your inquiry list. View the list`}
               >
                 <Check className="w-4 h-4 shrink-0" />
-                <span className="whitespace-nowrap">In your list</span>
+                {/* Short labels on phones so the text never touches the button's edge */}
+                <span className="whitespace-nowrap sm:hidden">Added</span>
+                <span className="hidden whitespace-nowrap sm:inline">In your list</span>
               </Link>
             ) : (
               <button
                 onClick={handleAdd}
-                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-mojo-red text-white text-sm font-semibold hover:bg-mojo-red-dark transition-all duration-200 shadow-md shadow-mojo-red/25 active:scale-95"
+                className="w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2.5 rounded-xl bg-mojo-red text-white text-sm font-semibold hover:bg-mojo-red-dark transition-all duration-200 shadow-md shadow-mojo-red/25 active:scale-95"
                 aria-label={`Add ${product.name} to inquiry list`}
               >
                 <ClipboardPlus className="w-4 h-4 shrink-0" />
-                <span className="whitespace-nowrap">Add to inquiry</span>
+                <span className="whitespace-nowrap sm:hidden">Inquire</span>
+                <span className="hidden whitespace-nowrap sm:inline">Add to inquiry</span>
               </button>
             )
           ) : null}
