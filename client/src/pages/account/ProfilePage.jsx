@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { userApi } from '@/api/userApi';
+import { cleanPhoneInput, phoneInputProps } from '@/utils/phone';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import SEO from '@/components/common/SEO';
@@ -25,8 +26,9 @@ const ProfilePage = () => {
   const [pwErrors, setPwErrors] = useState({});
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-    setErrors({ ...errors, [e.target.name]: '' });
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: name === 'phone' ? cleanPhoneInput(value) : value });
+    setErrors({ ...errors, [name]: '' });
   };
 
   const handleProfileSave = async (e) => {
@@ -84,7 +86,7 @@ const ProfilePage = () => {
           <form onSubmit={handleProfileSave} className="space-y-4 max-w-lg">
             <Input id="profile-name" label="Full Name" name="name" value={form.name} onChange={handleChange} error={errors.name} />
             <Input id="profile-email" label="Email" type="email" value={form.email} disabled className="bg-mojo-gray-50 cursor-not-allowed" />
-            <Input id="profile-phone" label="Phone (WhatsApp)" name="phone" value={form.phone} onChange={handleChange} />
+            <Input id="profile-phone" label="Phone (WhatsApp)" name="phone" value={form.phone} onChange={handleChange} maxLength={30} {...phoneInputProps} />
             <Button type="submit" loading={loading}>
               <Save className="w-4 h-4" /> Save Changes
             </Button>

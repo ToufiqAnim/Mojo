@@ -64,6 +64,7 @@ describe('inquiries', () => {
       assert.equal((await post(undefined)).status, 400);
       assert.equal((await post('')).status, 400);
       assert.equal((await post('n/a')).status, 400);
+      assert.equal((await post('call me on 416 555 0100')).status, 400, 'letters are not a phone number');
       assert.equal((await post('12345')).status, 400);
       assert.equal((await post('1'.repeat(16))).status, 400);
       assert.equal((await post('+1 (416) 555-0100')).status, 201);

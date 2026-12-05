@@ -141,7 +141,7 @@ const InquiryListPage = () => {
                       <td className="px-4 py-3 font-medium text-mojo-gray-800">{inq.reference}</td>
                       <td className="px-4 py-3">
                         <p className="text-mojo-gray-800">{inq.buyer?.name}</p>
-                        <p className="text-xs text-mojo-gray-400">{inq.buyer?.company || inq.buyer?.phone}</p>
+                        <p className="text-xs text-mojo-gray-400">{[inq.buyer?.phone, inq.buyer?.company].filter(Boolean).join(' · ')}</p>
                       </td>
                       <td className="px-4 py-3 text-center hidden sm:table-cell">{inq.items?.length}</td>
                       <td className="px-4 py-3 text-mojo-gray-500 hidden md:table-cell">{formatDate(inq.createdAt)}</td>
