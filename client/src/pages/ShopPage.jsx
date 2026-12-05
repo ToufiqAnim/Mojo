@@ -10,7 +10,6 @@ import EmptyState from '@/components/common/EmptyState';
 import Breadcrumb from '@/components/common/Breadcrumb';
 import SEO from '@/components/common/SEO';
 import { SlidersHorizontal, Search, ShoppingBag } from 'lucide-react';
-import { cn } from '@/utils/cn';
 
 const ShopPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -82,12 +81,12 @@ const ShopPage = () => {
   return (
     <>
       <SEO
-        title="Shop"
+        title="Products"
         description="Browse Mojo Soft Drinks Canada: wholesale cartons of soft drinks, snacks and groceries. Add products to your inquiry list and request a quote on WhatsApp."
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <Breadcrumb items={[{ label: 'Shop' }]} />
+        <Breadcrumb items={[{ label: 'Products' }]} />
 
         {/* Header */}
         <div className="mb-8">
@@ -98,35 +97,6 @@ const ShopPage = () => {
             Soft drinks, snacks and groceries, sold by the carton. Add what you need to your inquiry list.
           </p>
         </div>
-
-        {/* Category chips: one tap to filter; scroll sideways on phones */}
-        {categories.some((c) => c.products > 0) && (
-          <div
-            className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-            role="group"
-            aria-label="Filter by category"
-          >
-            {[{ _id: '', name: 'All products' }, ...categories.filter((c) => c.products > 0)].map((cat) => {
-              const active = currentCategory === cat._id;
-              return (
-                <button
-                  key={cat._id || 'all'}
-                  type="button"
-                  onClick={() => updateParams('category', cat._id)}
-                  aria-pressed={active}
-                  className={cn(
-                    'shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors',
-                    active
-                      ? 'border-mojo-gray-900 bg-mojo-gray-900 text-white'
-                      : 'border-mojo-gray-200 bg-white text-mojo-gray-700 hover:border-mojo-gray-400'
-                  )}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
-          </div>
-        )}
 
         {/* Filters Bar */}
         <div className="flex flex-col sm:flex-row gap-4 mb-8 p-4 bg-mojo-gray-50 rounded-xl">
@@ -144,6 +114,23 @@ const ShopPage = () => {
               className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-mojo-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-mojo-red/30 focus:border-mojo-red bg-white"
             />
           </div>
+
+          {/* Category filter */}
+          <select
+            value={currentCategory}
+            onChange={(e) => updateParams('category', e.target.value)}
+            aria-label="Filter by category"
+            className="px-4 py-2.5 rounded-lg border border-mojo-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-mojo-red/30 text-mojo-gray-700"
+          >
+            <option value="">All Categories</option>
+            {categories
+              .filter((cat) => cat.products > 0)
+              .map((cat) => (
+                <option key={cat._id} value={cat._id}>
+                  {cat.name}
+                </option>
+              ))}
+          </select>
 
           {/* Sort */}
           <select

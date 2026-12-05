@@ -68,7 +68,7 @@ const Footer = () => {
             </h4>
             <ul className="space-y-2.5">
               {[
-                { label: 'Shop', path: '/shop' },
+                { label: 'Products', path: '/shop' },
                 { label: 'Inquiry List', path: '/inquiry' },
                 { label: 'About Us', path: '/about-us' },
                 { label: 'My Inquiries', path: '/account/inquiries' },

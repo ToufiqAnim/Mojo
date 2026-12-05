@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/authStore';
 
 const navLinks = [
   { label: 'Home', path: '/' },
-  { label: 'Shop', path: '/shop' },
+  { label: 'Products', path: '/shop' },
   { label: 'About Us', path: '/about-us' },
 ];
 
