@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, CupSoda, Cookie, Milk, Wheat, Package } from 'lucide-react';
-import { categoryApi } from '@/api/categoryApi';
-import { useAsyncData } from '@/hooks/useAsyncData';
+import { useCachedCategories } from '@/hooks/useCachedCategories';
 
 const ICONS = {
   'drinks-beverages': CupSoda,
@@ -12,10 +11,10 @@ const ICONS = {
 
 /** "Shop by category" — one tile per category that has products; each opens the shop filtered to it. */
 const CategoryTiles = () => {
-  const { data } = useAsyncData(() => categoryApi.getAll().then((res) => res.data?.categories || []), []);
+  const { categories: all } = useCachedCategories();
 
   // `products` is the number of products in the category; skip empty ones until they are stocked
-  const categories = (data || []).filter((c) => c.products > 0);
+  const categories = all.filter((c) => c.products > 0);
   if (categories.length === 0) return null;
 
   return (

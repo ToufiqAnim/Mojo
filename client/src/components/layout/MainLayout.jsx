@@ -12,11 +12,11 @@ const MainLayout = () => {
   useScrollTop();
 
   // Contact details in the top bar / footer come from Admin → Settings
-  const settings = useSettingsStore((s) => s.settings);
+  // A saved copy from the last visit shows at once; this always fetches a fresh one in the background
   const fetchSettings = useSettingsStore((s) => s.fetchSettings);
   useEffect(() => {
-    if (!settings) fetchSettings();
-  }, [settings, fetchSettings]);
+    fetchSettings();
+  }, [fetchSettings]);
 
   useEffect(() => {
     let last = Date.now();

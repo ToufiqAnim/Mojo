@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { productApi } from '@/api/productApi';
-import { categoryApi } from '@/api/categoryApi';
+import { useCachedCategories } from '@/hooks/useCachedCategories';
 import ProductGrid from '@/components/product/ProductGrid';
 import Pagination from '@/components/common/Pagination';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
@@ -14,8 +14,7 @@ import { SlidersHorizontal, Search, ShoppingBag } from 'lucide-react';
 const ShopPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
+  const { categories, loaded: categoriesLoaded } = useCachedCategories();
   const [pagination, setPagination] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -32,13 +31,6 @@ const ShopPage = () => {
     ? categoryParam
     : categories.find((c) => c.slug === categoryParam)?._id || '';
   const waitingForCategories = Boolean(categoryParam) && !isCategoryId && !categoriesLoaded;
-
-  useEffect(() => {
-    categoryApi.getAll()
-      .then((res) => setCategories(res.data.categories))
-      .catch(() => {})
-      .finally(() => setCategoriesLoaded(true));
-  }, []);
 
   useEffect(() => {
     if (waitingForCategories) return; // fetch once the slug can be resolved, so we never show the wrong list first
