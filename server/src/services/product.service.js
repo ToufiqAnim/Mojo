@@ -3,6 +3,7 @@ const AppError = require('../utils/AppError');
 const APIFeatures = require('../utils/apiFeatures');
 const createSlug = require('../utils/slugify');
 const cloudinary = require('../config/cloudinary');
+const { photosFirst } = require('../utils/homeProducts');
 
 const PUBLIC_FILTERS = [
   'category', 'isFeatured', 'isPreorder', 'isInStock', 'tags', 'packSize',
@@ -87,6 +88,16 @@ class ProductService {
       .populate('category', 'name slug')
       .sort('-createdAt')
       .limit(limit);
+  }
+
+  /** The products for the home page grid in one query: featured first, then newest; photos before no-photo products. */
+  async getHomeProducts(limit = 8) {
+    const candidates = await Product.find({ isActive: true })
+      .select(HIDE_PRICES)
+      .populate('category', 'name slug')
+      .sort({ isFeatured: -1, createdAt: -1 })
+      .limit(Math.max(limit, 40));
+    return photosFirst(candidates, limit);
   }
 
   async getRelatedProducts(productId, limit = 4) {

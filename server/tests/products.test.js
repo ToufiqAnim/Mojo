@@ -42,6 +42,23 @@ describe('products', () => {
       for (const p of related.body.data.products) assert.deepEqual(leaksPrice(p), []);
     });
 
+    it('serves the home page selection in one request, without prices', async () => {
+      const Product = require('../src/models/Product');
+      await Product.updateOne({ _id: data.cola._id }, { images: [{ url: 'https://example.com/cola.png' }] });
+      await Product.updateOne({ _id: data.lemon._id }, { isFeatured: true });
+
+      const res = await guest.get('/products/home-selection');
+      assert.equal(res.status, 200);
+      const names = res.body.data.products.map((p) => p.name);
+      assert.ok(names.length > 0 && names.length <= 8);
+      assert.ok(!names.includes('Hidden Product'), 'inactive products never appear');
+      assert.equal(names[0], 'Test Cola', 'a product with a photo comes before a featured one without');
+      for (const p of res.body.data.products) assert.deepEqual(leaksPrice(p), [], `${p.name} leaks ${leaksPrice(p)}`);
+
+      const two = await guest.get('/products/home-selection?limit=2');
+      assert.equal(two.body.data.products.length, 2);
+    });
+
     it('cannot get prices back by asking for them', async () => {
       const res = await guest.get('/products?fields=name,price,salePrice');
       assert.equal(res.status, 200);

@@ -7,22 +7,12 @@ import Button from '@/components/common/Button';
 
 const COUNT = 8;
 
-const hasPhoto = (product) => (product.images?.length || 0) > 0;
-
 /**
- * Featured products first, then the newest ones, so the grid is always full.
- * Products that have a photo come before those that don't (order is otherwise kept),
- * so the front page looks its best while photos are still being added.
+ * One request: the server returns the grid already in order (featured first, then newest, with
+ * photo products before those without, so the front page looks its best while photos are still being added).
  */
-const loadHomeProducts = async () => {
-  const [featured, newest] = await Promise.all([
-    productApi.getFeatured(COUNT).then((res) => res.data?.products || []).catch(() => []),
-    productApi.getProducts({ limit: 40 }).then((res) => res.products || []).catch(() => []),
-  ]);
-  const seen = new Set();
-  const merged = [...featured, ...newest].filter((p) => !seen.has(p._id) && seen.add(p._id));
-  return [...merged.filter(hasPhoto), ...merged.filter((p) => !hasPhoto(p))].slice(0, COUNT);
-};
+const loadHomeProducts = () =>
+  productApi.getHomeSelection(COUNT).then((res) => res.data?.products || []).catch(() => []);
 
 const SkeletonGrid = () => (
   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6" aria-hidden="true">

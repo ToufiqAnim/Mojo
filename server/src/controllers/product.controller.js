@@ -23,6 +23,12 @@ exports.getFeaturedProducts = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { products } });
 });
 
+exports.getHomeProducts = asyncHandler(async (req, res) => {
+  const limit = Math.min(24, Math.max(1, parseInt(req.query.limit, 10) || 8));
+  const products = await productService.getHomeProducts(limit);
+  res.json({ success: true, data: { products } });
+});
+
 exports.getRelatedProducts = asyncHandler(async (req, res) => {
   const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 4));
   const products = await productService.getRelatedProducts(req.params.id, limit);

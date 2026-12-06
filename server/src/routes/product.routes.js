@@ -12,6 +12,7 @@ const {
 // Public routes
 router.get('/', productController.getProducts);
 router.get('/featured', productController.getFeaturedProducts);
+router.get('/home-selection', productController.getHomeProducts);
 
 // Admin: get all products including inactive (must be before /:slug)
 router.get('/admin/all', protect, admin, productController.getAllProductsAdmin);
