@@ -9,5 +9,7 @@ export const inquiryApi = {
   getStats: () => api.get('/inquiries/stats'),
   getAll: (params) => api.get('/inquiries', { params }),
   update: (id, data) => api.put(`/inquiries/${id}`, data),
+  // What moving the inquiry to `status` would do to the stock (nothing is changed)
+  getStockPreview: (id, status) => api.get(`/inquiries/${id}/stock-preview`, { params: { status } }),
   delete: (id) => api.delete(`/inquiries/${id}`),
 };

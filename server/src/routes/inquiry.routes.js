@@ -24,6 +24,7 @@ router.get('/mine', protect, controller.getMyInquiries);
 router.get('/new-count', protect, admin, controller.getNewInquiryCount);
 router.get('/stats', protect, admin, controller.getInquiryStats);
 router.get('/', protect, admin, controller.getInquiries);
+router.get('/:id/stock-preview', protect, admin, controller.getStockPreview);
 router.put('/:id', protect, admin, controller.updateInquiry);
 router.delete('/:id', protect, admin, controller.deleteInquiry);
 

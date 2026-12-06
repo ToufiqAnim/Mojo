@@ -6,18 +6,13 @@ import { userApi } from '@/api/userApi';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import SEO from '@/components/common/SEO';
 import { formatDate } from '@/utils/formatDate';
+import { STATUS_LABEL, STATUS_STYLE, WON_STATUSES } from '@/utils/inquiryStatus';
 import {
   MessageCircle, Inbox, Package, Users,
   TrendingUp, TrendingDown, ArrowRight, AlertTriangle,
 } from 'lucide-react';
 
-const STATUS_STYLES = {
-  new: 'bg-blue-100 text-blue-700',
-  contacted: 'bg-yellow-100 text-yellow-700',
-  negotiating: 'bg-purple-100 text-purple-700',
-  won: 'bg-green-100 text-green-700',
-  lost: 'bg-gray-100 text-gray-600',
-};
+const STATUS_STYLES = STATUS_STYLE;
 
 const StatCard = ({ title, value, icon: Icon, color, hint, to }) => {
   const body = (
@@ -95,7 +90,8 @@ const DashboardPage = () => {
   const { inquiries: s, totalProducts, totalCustomers } = data;
   const change = weekChange(s.thisWeek, s.lastWeek);
   const maxDaily = Math.max(1, ...s.last14Days.map((d) => d.count));
-  const closed = s.statusBreakdown.won + s.statusBreakdown.lost;
+  const agreed = WON_STATUSES.reduce((sum, st) => sum + (s.statusBreakdown[st] || 0), 0);
+  const closed = agreed + (s.statusBreakdown.lost || 0);
 
   return (
     <>
@@ -170,14 +166,14 @@ const DashboardPage = () => {
           <div className="space-y-2">
             {Object.entries(s.statusBreakdown).map(([status, count]) => (
               <div key={status} className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-mojo-gray-50 transition-colors">
-                <span className={`px-2 py-0.5 rounded-full text-xs font-medium capitalize ${STATUS_STYLES[status]}`}>{status}</span>
+                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[status]}`}>{STATUS_LABEL[status] || status}</span>
                 <span className="text-sm font-semibold text-mojo-gray-900">{count}</span>
               </div>
             ))}
           </div>
           {closed > 0 && (
             <p className="text-xs text-mojo-gray-400 mt-3">
-              Win rate on closed inquiries: <strong>{Math.round((s.statusBreakdown.won / closed) * 100)}%</strong>
+              Win rate on closed inquiries: <strong>{Math.round((agreed / closed) * 100)}%</strong>
             </p>
           )}
         </Panel>
@@ -197,7 +193,7 @@ const DashboardPage = () => {
                     {inq.buyer?.name}{inq.buyer?.company ? ` · ${inq.buyer.company}` : ''} · {inq.items?.length} product{inq.items?.length > 1 ? 's' : ''} · {formatDate(inq.createdAt)}
                   </p>
                 </div>
-                <span className={`ml-3 shrink-0 px-2 py-0.5 rounded-full text-xs font-medium capitalize ${STATUS_STYLES[inq.status]}`}>{inq.status}</span>
+                <span className={`ml-3 shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[inq.status]}`}>{STATUS_LABEL[inq.status] || inq.status}</span>
               </Link>
             ))}
             {s.recent.length === 0 && <Empty>No inquiries yet</Empty>}

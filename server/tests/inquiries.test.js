@@ -167,7 +167,7 @@ describe('inquiries', () => {
       assert.ok(s.total > 0);
       assert.ok(s.newCount > 0);
       assert.equal(s.last14Days.length, 14);
-      assert.deepEqual(Object.keys(s.statusBreakdown).sort(), ['contacted', 'lost', 'negotiating', 'new', 'won']);
+      assert.deepEqual(Object.keys(s.statusBreakdown).sort(), ['contacted', 'delivered', 'lost', 'negotiating', 'new', 'ready_for_delivery', 'won']);
       assert.ok(s.topProducts.length > 0 && s.topProducts[0].name);
       assert.ok(Array.isArray(s.lowStock));
     });

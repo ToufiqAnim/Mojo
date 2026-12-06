@@ -10,15 +10,9 @@ import ErrorState from '@/components/common/ErrorState';
 import EmptyState from '@/components/common/EmptyState';
 import Pagination from '@/components/common/Pagination';
 import SEO from '@/components/common/SEO';
+import { BUYER_STATUS } from '@/utils/inquiryStatus';
 
-// What the buyer sees for each internal status
-const STATUS = {
-  new: { label: 'Received', style: 'bg-blue-100 text-blue-700' },
-  contacted: { label: 'We have replied', style: 'bg-yellow-100 text-yellow-700' },
-  negotiating: { label: 'In discussion', style: 'bg-purple-100 text-purple-700' },
-  won: { label: 'Confirmed', style: 'bg-green-100 text-green-700' },
-  lost: { label: 'Closed', style: 'bg-gray-100 text-gray-600' },
-};
+const STATUS = BUYER_STATUS;
 
 const MyInquiriesPage = () => {
   const settings = useSettingsStore((s) => s.settings);

@@ -6,17 +6,12 @@ import LoadingSpinner from '@/components/common/LoadingSpinner';
 import SEO from '@/components/common/SEO';
 import { formatDate } from '@/utils/formatDate';
 import { buildWhatsAppUrl } from '@/utils/whatsapp';
+import { STATUSES, STATUS_LABEL, STATUS_STYLE } from '@/utils/inquiryStatus';
+import StockChangeDialog from '@/components/admin/StockChangeDialog';
 import { MessageCircle, Trash2, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-const STATUSES = ['new', 'contacted', 'negotiating', 'won', 'lost'];
-const STATUS_STYLES = {
-  new: 'bg-blue-100 text-blue-700',
-  contacted: 'bg-yellow-100 text-yellow-700',
-  negotiating: 'bg-purple-100 text-purple-700',
-  won: 'bg-green-100 text-green-700',
-  lost: 'bg-gray-100 text-gray-600',
-};
+const STATUS_STYLES = STATUS_STYLE;
 
 const whatsappLink = (phone) => {
   const digits = String(phone || '').replace(/\D/g, '');
@@ -34,6 +29,8 @@ const InquiryListPage = () => {
   const [expanded, setExpanded] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [stockChange, setStockChange] = useState(null); // { inquiry, status, preview } while waiting for a confirmation
+  const [applyingStock, setApplyingStock] = useState(false);
 
   const fetchInquiries = useCallback(async () => {
     setLoading(true);
@@ -50,13 +47,42 @@ const InquiryListPage = () => {
 
   useEffect(() => { fetchInquiries(); }, [fetchInquiries]); // eslint-disable-line react-hooks/set-state-in-effect
 
-  const updateStatus = async (id, newStatus) => {
+  const updateStatus = async (id, newStatus, extra = {}) => {
     try {
-      const res = await inquiryApi.update(id, { status: newStatus });
+      const res = await inquiryApi.update(id, { status: newStatus, ...extra });
       setInquiries((list) => list.map((i) => (i._id === id ? res.data.inquiry : i)));
       window.dispatchEvent(new Event('inquiries:changed'));
+      return true;
     } catch (err) {
       toast.error(err.message || 'Update failed');
+      return false;
+    }
+  };
+
+  // Moving to or from "Delivered" changes the stock, so show what will change and ask first
+  const changeStatus = async (inq, newStatus) => {
+    if (newStatus === inq.status) return;
+    if (newStatus !== 'delivered' && inq.status !== 'delivered') {
+      await updateStatus(inq._id, newStatus);
+      return;
+    }
+    try {
+      const res = await inquiryApi.getStockPreview(inq._id, newStatus);
+      const preview = res.data;
+      if (preview.action === 'none') await updateStatus(inq._id, newStatus);
+      else setStockChange({ inquiry: inq, status: newStatus, preview });
+    } catch (err) {
+      toast.error(err.message || 'Could not check the stock change');
+    }
+  };
+
+  const confirmStockChange = async () => {
+    setApplyingStock(true);
+    const ok = await updateStatus(stockChange.inquiry._id, stockChange.status, { confirmStock: true });
+    setApplyingStock(false);
+    if (ok) {
+      toast.success(stockChange.preview.action === 'take' ? 'Marked delivered and stock updated' : 'Stock returned');
+      setStockChange(null);
     }
   };
 
@@ -106,7 +132,7 @@ const InquiryListPage = () => {
           className="px-4 py-2.5 rounded-lg border border-mojo-gray-200 text-sm bg-white"
         >
           <option value="">All statuses</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
         </select>
       </div>
 
@@ -148,10 +174,10 @@ const InquiryListPage = () => {
                       <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                         <select
                           value={inq.status}
-                          onChange={(e) => updateStatus(inq._id, e.target.value)}
+                          onChange={(e) => changeStatus(inq, e.target.value)}
                           className={`px-2 py-1 rounded-full text-xs font-medium border-0 ${STATUS_STYLES[inq.status]}`}
                         >
-                          {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
                         </select>
                       </td>
                       <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
@@ -189,6 +215,12 @@ const InquiryListPage = () => {
                             {[inq.buyer?.phone, inq.buyer?.email, inq.buyer?.city].filter(Boolean).join(' · ')}
                           </p>
                           {inq.notes && <p className="text-mojo-gray-600">Notes: {inq.notes}</p>}
+                          {inq.stockTakenAt && (
+                            <p className="text-xs text-emerald-700">
+                              Delivered: stock was taken on {formatDate(inq.stockTakenAt)}
+                              {inq.stockTaken?.length > 0 && ` (${inq.stockTaken.map((t) => `${t.name} −${t.cartons}`).join(', ')})`}.
+                            </p>
+                          )}
                           <p className="text-xs text-mojo-gray-500">
                             The buyer may not have sent their WhatsApp message. This inquiry was saved when they pressed
                             the button, so please contact them using the details above.
@@ -217,6 +249,13 @@ const InquiryListPage = () => {
           <Pagination page={pagination.page} pages={pagination.pages} onPageChange={setPage} />
         </>
       )}
+
+      <StockChangeDialog
+        change={stockChange}
+        loading={applyingStock}
+        onClose={() => setStockChange(null)}
+        onConfirm={confirmStockChange}
+      />
 
       <ConfirmDialog
         isOpen={!!deleteId}

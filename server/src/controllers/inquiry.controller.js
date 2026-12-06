@@ -5,7 +5,9 @@ const AppError = require('../utils/AppError');
 const escapeRegex = require('../utils/escapeRegex');
 const { notifyNewInquiry } = require('../services/inquiryAlert.service');
 
-const STATUSES = ['new', 'contacted', 'negotiating', 'won', 'lost'];
+const { previewTransition, stockAction, deliver, undeliver } = require('../services/inquiryStock.service');
+
+const STATUSES = ['new', 'contacted', 'negotiating', 'won', 'ready_for_delivery', 'delivered', 'lost'];
 
 /** INQ-YYYY-NNNN, retried by the caller on a duplicate-key collision */
 const nextReference = async () => {
@@ -127,18 +129,44 @@ exports.getInquiries = asyncHandler(async (req, res) => {
   });
 });
 
+// Admin: what moving an inquiry to `status` would do to the stock (shown before the admin confirms)
+exports.getStockPreview = asyncHandler(async (req, res) => {
+  if (!STATUSES.includes(req.query.status)) throw AppError.badRequest('Invalid status');
+  const inquiry = await Inquiry.findById(req.params.id);
+  if (!inquiry) throw AppError.notFound('Inquiry');
+  const preview = await previewTransition(inquiry, req.query.status);
+  res.json({ success: true, data: preview });
+});
+
 exports.updateInquiry = asyncHandler(async (req, res) => {
   const update = {};
+  let nextStatus;
   if (req.body.status !== undefined) {
     if (!STATUSES.includes(req.body.status)) throw AppError.badRequest('Invalid status');
-    update.status = req.body.status;
+    nextStatus = req.body.status;
+    update.status = nextStatus;
   }
   if (typeof req.body.adminNotes === 'string') update.adminNotes = req.body.adminNotes;
 
-  const inquiry = await Inquiry.findByIdAndUpdate(req.params.id, update, {
-    new: true,
-    runValidators: true,
-  });
+  // Delivered takes cartons out of stock; moving it back puts them back. Both need an explicit confirmation.
+  let stockResult;
+  if (nextStatus !== undefined) {
+    const current = await Inquiry.findById(req.params.id);
+    if (!current) throw AppError.notFound('Inquiry');
+    const action = stockAction(current, nextStatus);
+
+    if (action !== 'none') {
+      if (req.body.confirmStock !== true) {
+        throw new AppError('Please confirm the stock change first', 409, 'STOCK_CONFIRMATION_REQUIRED');
+      }
+      stockResult = action === 'take' ? await deliver(req.params.id) : await undeliver(req.params.id, nextStatus);
+      delete update.status; // already saved together with the stock change
+    }
+  }
+
+  const inquiry = Object.keys(update).length
+    ? await Inquiry.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true })
+    : stockResult || (await Inquiry.findById(req.params.id));
   if (!inquiry) throw AppError.notFound('Inquiry');
   res.json({ success: true, data: { inquiry }, message: 'Inquiry updated' });
 });
@@ -240,7 +268,7 @@ exports.getMyInquiries = asyncHandler(async (req, res) => {
       .sort('-createdAt')
       .skip((page - 1) * limit)
       .limit(limit)
-      .select('-adminNotes -user -__v'),
+      .select('-adminNotes -user -stockTaken -stockTakenAt -__v'),
     Inquiry.countDocuments(filter),
   ]);
 

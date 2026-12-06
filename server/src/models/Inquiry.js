@@ -32,10 +32,21 @@ const inquirySchema = new mongoose.Schema(
     notes: { type: String, trim: true, maxlength: 1000 },
     status: {
       type: String,
-      enum: ['new', 'contacted', 'negotiating', 'won', 'lost'],
+      enum: ['new', 'contacted', 'negotiating', 'won', 'ready_for_delivery', 'delivered', 'lost'],
       default: 'new',
     },
     adminNotes: { type: String, trim: true, maxlength: 1000 },
+    // Stock taken when the inquiry was marked delivered: exactly what was removed, so it can be put back
+    stockTakenAt: Date,
+    stockTaken: {
+      type: [
+        new mongoose.Schema(
+          { product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' }, name: String, cartons: { type: Number, min: 0 } },
+          { _id: false }
+        ),
+      ],
+      default: undefined,
+    },
   },
   { timestamps: true }
 );
