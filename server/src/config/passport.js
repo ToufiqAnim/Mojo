@@ -10,6 +10,7 @@ if (env.googleClientId && env.googleClientSecret) {
         clientID: env.googleClientId,
         clientSecret: env.googleClientSecret,
         callbackURL: '/api/auth/google/callback',
+        proxy: true, // behind Render/Cloudflare the request arrives as http; trust X-Forwarded-Proto so Google gets the https address
         scope: ['profile', 'email'],
       },
       async (accessToken, refreshToken, profile, done) => {

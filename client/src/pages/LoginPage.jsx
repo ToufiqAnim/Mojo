@@ -4,6 +4,8 @@ import { useAuthStore } from '@/stores/authStore';
 import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import SEO from '@/components/common/SEO';
+import { authApi } from '@/api/authApi';
+import { useAsyncData } from '@/hooks/useAsyncData';
 import toast from 'react-hot-toast';
 
 const LoginPage = () => {
@@ -13,6 +15,8 @@ const LoginPage = () => {
   const [form, setForm] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  // Show "Continue with Google" only when the server has Google sign-in switched on
+  const { data: googleEnabled } = useAsyncData(() => authApi.getProviders().then((res) => Boolean(res.data?.google)).catch(() => false), []);
 
   const from = location.state?.from?.pathname || '/';
 
@@ -101,6 +105,8 @@ const LoginPage = () => {
               Log In
             </Button>
 
+            {googleEnabled && (
+              <>
             {/* Divider */}
             <div className="relative py-2">
               <div className="absolute inset-0 flex items-center">
@@ -128,6 +134,8 @@ const LoginPage = () => {
               <Link to="/terms-and-conditions" className="underline hover:text-mojo-red">Terms</Link> and{' '}
               <Link to="/privacy-policy" className="underline hover:text-mojo-red">Privacy Policy</Link>.
             </p>
+              </>
+            )}
           </form>
 
           <p className="text-center text-sm text-mojo-gray-500 mt-6">

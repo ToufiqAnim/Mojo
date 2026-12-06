@@ -44,6 +44,11 @@ const googleEnabled = (req, res, next) => {
   next();
 };
 
+// Which sign-in options are switched on (so the login page only shows what works)
+router.get('/providers', (req, res) => {
+  res.json({ success: true, data: { google: Boolean(passport._strategy('google')) } });
+});
+
 router.get(
   '/google',
   googleEnabled,
