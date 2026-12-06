@@ -39,6 +39,12 @@ import FeaturedProducts from '@/components/home/FeaturedProducts';
 const HomePage = () => {
   // The image hero is now only a fallback if the video file fails to load (see onError on the <video>)
   const [useVideoHero, setUseVideoHero] = useState(true);
+  // Phones get a smaller video (0.6 MB, already cropped to a phone-shaped centre) instead of the 2 MB desktop one.
+  // If the visitor switched on "Data Saver" in their browser, only the poster picture is shown until they play it.
+  const [heroVideo] = useState(() => ({
+    isPhone: window.innerWidth < 640,
+    saveData: Boolean(navigator.connection?.saveData),
+  }));
   // The three range pictures open the drinks category; the shop turns the slug into the category id
   const drinksLink = '/shop?category=drinks-beverages';
 
@@ -82,11 +88,12 @@ const HomePage = () => {
         <section className="relative overflow-hidden bg-[#050505] min-h-[560px] sm:min-h-[820px] lg:min-h-screen flex items-center">
           <div className="absolute inset-0 overflow-hidden">
             <video
-              autoPlay
+              key={heroVideo.isPhone ? 'phone' : 'desktop'}
+              autoPlay={!heroVideo.saveData}
               loop
               muted
               playsInline
-              preload="auto"
+              preload={heroVideo.saveData ? 'none' : heroVideo.isPhone ? 'metadata' : 'auto'}
               poster="/videos/mojo-hero-poster.webp"
               className="
                 absolute
@@ -98,7 +105,7 @@ const HomePage = () => {
               "
               onError={() => setUseVideoHero(false)}
             >
-              <source src="/videos/mojo-hero.mp4" type="video/mp4" />
+              <source src={heroVideo.isPhone ? '/videos/mojo-hero-mobile.mp4' : '/videos/mojo-hero.mp4'} type="video/mp4" />
             </video>
 
             <img
