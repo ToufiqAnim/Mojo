@@ -2,6 +2,7 @@ import api from './axiosClient';
 
 export const settingsApi = {
   get: () => api.get('/settings'),
+  getAdmin: () => api.get('/settings/admin'), // includes private settings (admin only)
   update: (data) => api.put('/settings', data),
 };
 

@@ -56,7 +56,10 @@ describe('new-inquiry alerts', () => {
       assert.equal((await setAlertEmail('a@x.com,b@x.com,c@x.com,d@x.com,e@x.com,f@x.com')).status, 422, 'max 5 addresses');
       assert.equal((await customer.put('/settings', { inquiryAlertEmail: 'x@example.com' })).status, 403);
       assert.equal((await setAlertEmail('owner@example.com, sales@example.com')).status, 200);
-      assert.equal((await guest.get('/settings')).body.data.settings.inquiryAlertEmail, 'owner@example.com, sales@example.com');
+      assert.equal((await guest.get('/settings')).body.data.settings.inquiryAlertEmail, undefined, 'the alert addresses are private');
+      assert.equal((await admin.get('/settings/admin')).body.data.settings.inquiryAlertEmail, 'owner@example.com, sales@example.com');
+      assert.equal((await guest.get('/settings/admin')).status, 401);
+      assert.equal((await customer.get('/settings/admin')).status, 403);
     });
   });
 

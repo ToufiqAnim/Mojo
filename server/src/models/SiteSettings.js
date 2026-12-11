@@ -39,6 +39,7 @@ const siteSettingsSchema = new mongoose.Schema(
       },
     },
     contactEmail: { type: String, default: '' }, // set in Admin → Settings
+    contactAddress: { type: String, trim: true, maxlength: 300, default: '' }, // business address shown in the footer
     shippingInfoText: {
       type: String,
       default: '3-5 days SHIPPING (Mainland Canada)',

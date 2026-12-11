@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MessageCircle, ClipboardList } from 'lucide-react';
+import { Mail, Phone, MapPin, MessageCircle, ClipboardList } from 'lucide-react';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { buildWhatsAppUrl } from '@/utils/whatsapp';
 // The newsletter signup is switched off for now (nothing can send a campaign yet).
@@ -9,6 +9,7 @@ const Footer = () => {
   const settings = useSettingsStore((s) => s.settings);
   const phone = settings?.contactPhone;
   const email = settings?.contactEmail;
+  const address = settings?.contactAddress;
   const whatsapp = settings?.whatsappNumber;
 
   return (
@@ -129,6 +130,22 @@ const Footer = () => {
                   <a href={`mailto:${email}`} className="text-sm text-white/50 hover:text-mojo-gold transition-colors">
                     {email}
                   </a>
+                </li>
+              )}
+              {address && (
+                <li className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-mojo-gold mt-0.5 shrink-0" />
+                  <span className="text-sm text-white/50">
+                    {address}
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 block text-xs text-mojo-gold/80 hover:text-mojo-gold transition-colors"
+                    >
+                      Get directions
+                    </a>
+                  </span>
                 </li>
               )}
             </ul>

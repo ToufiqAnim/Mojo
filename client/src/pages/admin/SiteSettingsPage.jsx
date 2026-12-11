@@ -14,7 +14,7 @@ const SiteSettingsPage = () => {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    settingsApi.get()
+    settingsApi.getAdmin()
       .then((res) => setSettings(res.data?.settings || {}))
       .catch(() => toast.error('Failed to load settings'))
       .finally(() => setLoading(false));
@@ -35,7 +35,9 @@ const SiteSettingsPage = () => {
     setSaving(true);
     try {
       const res = await settingsApi.update(settings);
-      useSettingsStore.setState({ settings: res.data?.settings || settings });
+      // The public store (and its saved browser copy) must never hold the private alert addresses
+      const { inquiryAlertEmail: _private, ...publicSettings } = res.data?.settings || settings;
+      useSettingsStore.setState({ settings: publicSettings });
       toast.success('Settings saved');
     } catch (err) {
       toast.error(err.message || 'Save failed');
@@ -65,6 +67,15 @@ const SiteSettingsPage = () => {
             <Input id="s-phone" label="Contact Phone" name="contactPhone" value={settings.contactPhone || ''} onChange={handleChange} />
             <Input id="s-email" label="Contact Email" name="contactEmail" value={settings.contactEmail || ''} onChange={handleChange} />
           </div>
+          <Input
+            id="s-address"
+            label="Business Address (shown in the footer)"
+            name="contactAddress"
+            placeholder="50 Ordnance St, Toronto, Ontario M6K 0C9"
+            maxLength={300}
+            value={settings.contactAddress || ''}
+            onChange={handleChange}
+          />
           <div>
             <Input
               id="s-whatsapp"
