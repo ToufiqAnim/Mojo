@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 
 const SEO = ({ title, description, canonical, type = 'website' }) => {
-  const siteName = 'Mojo Soft Drinks Canada';
+  const siteName = 'Akij Food & Beverage Canada';
   const fullTitle = title ? `${title} | ${siteName}` : siteName;
 
   return (

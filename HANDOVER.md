@@ -1,6 +1,6 @@
 # MOJO website: handover checklist
 
-Mojo Soft Drinks Canada: a wholesale site where buyers pick cartons, send an inquiry and continue the price talk on WhatsApp.
+Akij Food & Beverage Canada: a wholesale site where buyers pick cartons, send an inquiry and continue the price talk on WhatsApp.
 Please read this page, tick the boxes and send the items under **"What we need from you"**.
 
 ## 1. Accounts you should own

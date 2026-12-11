@@ -77,7 +77,7 @@ const HomePage = () => {
     <>
       <SEO
         title="Home"
-        description="Mojo Soft Drinks Canada — wholesale cartons of soft drinks, snacks and groceries. Browse the range and request a quote on WhatsApp."
+        description="Akij Food & Beverage Canada — wholesale cartons of soft drinks, snacks and groceries. Browse the range and request a quote on WhatsApp."
       />
 
 {/* Hero Section - Background Banner Variant */}

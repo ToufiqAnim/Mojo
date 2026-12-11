@@ -42,7 +42,7 @@ const UnsubscribePage = () => {
             <h1 className="text-2xl font-display font-bold text-mojo-gray-900">Unsubscribe</h1>
             {token ? (
               <>
-                <p className="text-mojo-gray-600">Confirm that you no longer want to receive marketing emails from Mojo Soft Drinks Canada.</p>
+                <p className="text-mojo-gray-600">Confirm that you no longer want to receive marketing emails from Akij Food & Beverage Canada.</p>
                 {error && <p className="text-sm text-red-600">{error}</p>}
                 <Button size="lg" loading={loading} onClick={handleUnsubscribe}>Unsubscribe me</Button>
               </>

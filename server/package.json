@@ -1,7 +1,7 @@
 {
   "name": "mojo-server",
   "version": "1.0.0",
-  "description": "Mojo Soft Drinks Canada — E-Commerce API Server",
+  "description": "Akij Food & Beverage Canada — API server",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

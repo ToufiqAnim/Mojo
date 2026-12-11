@@ -51,7 +51,7 @@ const RegisterPage = () => {
 
   return (
     <>
-      <SEO title="Register" description="Create your Mojo Soft Drinks account." />
+      <SEO title="Register" description="Create your Akij Food & Beverage Canada account." />
 
       <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">

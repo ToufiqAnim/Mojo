@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const bannerSchema = new mongoose.Schema(
   {
@@ -15,34 +15,44 @@ const bannerSchema = new mongoose.Schema(
 
 const siteSettingsSchema = new mongoose.Schema(
   {
-    siteName: { type: String, default: 'Mojo Soft Drinks Canada' },
-    tagline: { type: String, default: 'The Real Alternative Cola' },
-    contactPhone: { type: String, default: '' }, // set in Admin → Settings
+    siteName: { type: String, default: 'Akij Food & Beverage Canada' },
+    tagline: { type: String, default: "The Real Alternative Cola" },
+    contactPhone: { type: String, default: "" }, // set in Admin → Settings
     whatsappNumber: {
       type: String,
       trim: true,
-      default: '',
-      match: [/^\d{7,15}$/, 'WhatsApp number must be digits only, with country code (no + or spaces)'],
+      default: "",
+      match: [
+        /^\d{7,15}$/,
+        "WhatsApp number must be digits only, with country code (no + or spaces)",
+      ],
     },
     // Comma-separated list (max 5) of addresses that get an email for every new inquiry
     inquiryAlertEmail: {
       type: String,
       trim: true,
-      default: '',
+      default: "",
       validate: {
         validator: (v) => {
           if (!v) return true;
-          const list = v.split(',').map((s) => s.trim()).filter(Boolean);
-          return list.length <= 5 && list.every((e) => /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(e));
+          const list = v
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          return (
+            list.length <= 5 &&
+            list.every((e) => /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(e))
+          );
         },
-        message: 'Alert emails must be valid addresses separated by commas (maximum 5)',
+        message:
+          "Alert emails must be valid addresses separated by commas (maximum 5)",
       },
     },
-    contactEmail: { type: String, default: '' }, // set in Admin → Settings
-    contactAddress: { type: String, trim: true, maxlength: 300, default: '' }, // business address shown in the footer
+    contactEmail: { type: String, default: "" }, // set in Admin → Settings
+    contactAddress: { type: String, trim: true, maxlength: 300, default: "" }, // business address shown in the footer
     shippingInfoText: {
       type: String,
-      default: '3-5 days SHIPPING (Mainland Canada)',
+      default: "3-5 days SHIPPING (Canada)",
     },
     banners: [bannerSchema],
     socialLinks: {
@@ -64,4 +74,4 @@ siteSettingsSchema.statics.getSettings = async function () {
   return settings;
 };
 
-module.exports = mongoose.model('SiteSettings', siteSettingsSchema);
+module.exports = mongoose.model("SiteSettings", siteSettingsSchema);

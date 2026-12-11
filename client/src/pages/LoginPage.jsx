@@ -51,7 +51,7 @@ const LoginPage = () => {
 
   return (
     <>
-      <SEO title="Log In" description="Log in to your Mojo Soft Drinks account." />
+      <SEO title="Log In" description="Log in to your Akij Food & Beverage Canada account." />
 
       <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">

@@ -1,6 +1,6 @@
 # MOJO Soft Drinks — Bulk Inquiry Platform
 
-A full-stack MERN website for **Mojo Soft Drinks Canada** that sells products in **bulk cartons without public prices**.
+A full-stack MERN website for **Akij Food & Beverage Canada** that sells products in **bulk cartons without public prices**.
 Buyers browse the catalogue, choose a number of cartons, and send an inquiry. The site saves the inquiry and opens
 **WhatsApp** with a pre-filled message, where buyer and seller negotiate the price and terms.
 

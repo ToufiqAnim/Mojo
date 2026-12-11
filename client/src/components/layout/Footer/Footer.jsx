@@ -57,8 +57,7 @@ const Footer = () => {
               <span className="text-2xl font-display font-black text-mojo-red">MOJO</span>
             </Link>
             <p className="text-sm text-white/60 leading-relaxed mb-4 max-w-xs">
-              Mojo Soft Drinks Canada — The real alternative cola.
-              Bulk cartons of Akij Food & Beverage products.
+              Akij Food & Beverage Canada. Wholesale cartons of Mojo soft drinks, snacks and groceries.
             </p>
           </div>
 
@@ -157,7 +156,7 @@ const Footer = () => {
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <p className="text-center text-xs text-white/40">
-            © {new Date().getFullYear()} Mojo Soft Drinks Canada. All rights reserved.
+            © {new Date().getFullYear()} Akij Food & Beverage Canada. All rights reserved.
           </p>
         </div>
       </div>

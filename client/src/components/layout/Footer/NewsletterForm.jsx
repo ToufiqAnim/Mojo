@@ -69,7 +69,7 @@ const NewsletterForm = () => {
           className="mt-0.5 accent-mojo-gold shrink-0"
         />
         <span>
-          I agree to receive marketing emails from Mojo Soft Drinks Canada. I can unsubscribe at any time using the
+          I agree to receive marketing emails from Akij Food & Beverage Canada. I can unsubscribe at any time using the
           link in each email. See our{' '}
           <Link to="/privacy-policy" className="underline hover:text-mojo-gold">Privacy Policy</Link>.
         </span>

@@ -74,7 +74,7 @@ const ShopPage = () => {
     <>
       <SEO
         title="Products"
-        description="Browse Mojo Soft Drinks Canada: wholesale cartons of soft drinks, snacks and groceries. Add products to your inquiry list and request a quote on WhatsApp."
+        description="Browse Akij Food & Beverage Canada: wholesale cartons of soft drinks, snacks and groceries. Add products to your inquiry list and request a quote on WhatsApp."
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

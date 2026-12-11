@@ -229,7 +229,7 @@ const InquiryListPage = () => {
                             <a
                               href={buildWhatsAppUrl(
                                 inq.buyer.phone,
-                                `Hello ${inq.buyer?.name || ''}, this is Mojo Soft Drinks about your inquiry ${inq.reference}.`
+                                `Hello ${inq.buyer?.name || ''}, this is Akij Food & Beverage Canada about your inquiry ${inq.reference}.`
                               )}
                               target="_blank"
                               rel="noopener noreferrer"

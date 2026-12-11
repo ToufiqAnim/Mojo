@@ -30,7 +30,7 @@ class EmailService {
     }
 
     await this.transporter.sendMail({
-      from: `"Mojo Soft Drinks" <${env.emailFrom}>`,
+      from: `"Akij Food & Beverage Canada" <${env.emailFrom}>`,
       to,
       subject,
       html,
@@ -43,7 +43,7 @@ class EmailService {
 
     await this.sendEmail({
       to: email,
-      subject: 'Password Reset - Mojo Soft Drinks',
+      subject: 'Password Reset - Akij Food & Beverage Canada',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #C42128;">Password Reset Request</h2>
@@ -58,7 +58,7 @@ class EmailService {
           <p style="color: #666;">This link will expire in 30 minutes.</p>
           <p style="color: #666;">If you didn't request this, please ignore this email.</p>
           <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
-          <p style="color: #999; font-size: 12px;">Mojo Soft Drinks Canada</p>
+          <p style="color: #999; font-size: 12px;">Akij Food &amp; Beverage Canada</p>
         </div>
       `,
       text: `Reset your password by visiting: ${resetUrl}\n\nThis link expires in 30 minutes.`,
@@ -68,11 +68,11 @@ class EmailService {
   async sendWelcomeEmail(email, name) {
     await this.sendEmail({
       to: email,
-      subject: 'Welcome to Mojo Soft Drinks!',
+      subject: 'Welcome to Akij Food & Beverage Canada!',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #C42128;">Welcome, ${escapeHtml(name)}! 🎉</h2>
-          <p>Thank you for joining Mojo Soft Drinks Canada.</p>
+          <p>Thank you for joining Akij Food &amp; Beverage Canada.</p>
           <p>Browse our range, add what you need to your inquiry list and we'll agree the price with you directly:</p>
           <div style="text-align: center; margin: 30px 0;">
             <a href="${env.clientUrl}/shop" 
@@ -82,7 +82,7 @@ class EmailService {
             </a>
           </div>
           <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
-          <p style="color: #999; font-size: 12px;">Mojo Soft Drinks Canada</p>
+          <p style="color: #999; font-size: 12px;">Akij Food &amp; Beverage Canada</p>
         </div>
       `,
       text: `Welcome, ${name}! Browse our products and send an inquiry at ${env.clientUrl}/shop`,
