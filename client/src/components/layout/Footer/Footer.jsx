@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, MessageCircle, ClipboardList } from 'lucide-react';
+import { Mail, Phone, MapPin, Truck, MessageCircle, ClipboardList } from 'lucide-react';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { buildWhatsAppUrl } from '@/utils/whatsapp';
+import { SITE_NAME } from '@/utils/siteInfo';
 // The newsletter signup is switched off for now (nothing can send a campaign yet).
 // To bring it back: import NewsletterForm from './NewsletterForm' and render <NewsletterForm /> in this band.
 
@@ -10,6 +11,7 @@ const Footer = () => {
   const phone = settings?.contactPhone;
   const email = settings?.contactEmail;
   const address = settings?.contactAddress;
+  const shipping = settings?.shippingInfoText; // edited in Admin → Settings
   const whatsapp = settings?.whatsappNumber;
 
   return (
@@ -57,7 +59,7 @@ const Footer = () => {
               <span className="text-2xl font-display font-black text-mojo-red">MOJO</span>
             </Link>
             <p className="text-sm text-white/60 leading-relaxed mb-4 max-w-xs">
-              Akij Food & Beverage Canada. Wholesale cartons of Mojo soft drinks, snacks and groceries.
+              {SITE_NAME}. Wholesale cartons of Mojo soft drinks, snacks and groceries.
             </p>
           </div>
 
@@ -147,6 +149,12 @@ const Footer = () => {
                   </span>
                 </li>
               )}
+              {shipping && (
+                <li className="flex items-start gap-2.5">
+                  <Truck className="w-4 h-4 text-mojo-gold mt-0.5 shrink-0" />
+                  <span className="text-sm text-white/50">{shipping}</span>
+                </li>
+              )}
             </ul>
           </div>
         </div>
@@ -156,7 +164,7 @@ const Footer = () => {
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <p className="text-center text-xs text-white/40">
-            © {new Date().getFullYear()} Akij Food & Beverage Canada. All rights reserved.
+            © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
           </p>
         </div>
       </div>
