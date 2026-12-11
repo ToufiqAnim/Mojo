@@ -12,7 +12,7 @@ import toast from 'react-hot-toast';
 
 const PageListPage = () => {
   const navigate = useNavigate();
-  const { data, loading, reload } = useAsyncData(() => pageApi.getAll().then((res) => res.data?.pages || []), []);
+  const { data, loading, reload } = useAsyncData(() => pageApi.getAllAdmin().then((res) => res.data?.pages || []), []);
   const pages = data || [];
   const [deleteId, setDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);

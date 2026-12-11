@@ -97,7 +97,8 @@ const AdminLayout = () => {
       {/* Sidebar — mobile */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 w-64 bg-mojo-dark z-50 flex flex-col transform transition-transform duration-300 lg:hidden',
+          // h-dvh = the height you can actually see (phone browser toolbars no longer hide the bottom of the menu)
+          'fixed top-0 left-0 h-dvh w-64 bg-mojo-dark z-50 flex flex-col transform transition-transform duration-300 lg:hidden',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
@@ -124,15 +125,24 @@ const AdminLayout = () => {
           <h2 className="text-lg font-semibold text-mojo-gray-800 font-display">
             Admin Panel
           </h2>
-          {newInquiries > 0 && (
+          <div className="ml-auto flex items-center gap-2">
+            {newInquiries > 0 && (
+              <Link
+                to="/admin/inquiries"
+                className="inline-flex items-center gap-1.5 rounded-full bg-mojo-red/10 px-3 py-1.5 text-sm font-semibold text-mojo-red hover:bg-mojo-red/20 transition-colors"
+              >
+                <Bell className="w-4 h-4" />
+                {newInquiries}<span className="hidden sm:inline"> new inquir{newInquiries === 1 ? 'y' : 'ies'}</span>
+              </Link>
+            )}
+            {/* Phones: the sidebar is hidden, so Back to Store lives here instead of at the bottom of the menu */}
             <Link
-              to="/admin/inquiries"
-              className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-mojo-red/10 px-3 py-1.5 text-sm font-semibold text-mojo-red hover:bg-mojo-red/20 transition-colors"
+              to="/"
+              className="lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-mojo-gray-200 px-3 py-1.5 text-sm font-medium text-mojo-gray-700 hover:bg-mojo-gray-100 transition-colors"
             >
-              <Bell className="w-4 h-4" />
-              {newInquiries} new inquir{newInquiries === 1 ? 'y' : 'ies'}
+              <ArrowLeft className="w-4 h-4" /> Store
             </Link>
-          )}
+          </div>
         </header>
 
         {/* Page content */}
