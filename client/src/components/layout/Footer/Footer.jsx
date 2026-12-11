@@ -1,8 +1,15 @@
-import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, Truck, MessageCircle, ClipboardList } from 'lucide-react';
-import { useSettingsStore } from '@/stores/settingsStore';
-import { buildWhatsAppUrl } from '@/utils/whatsapp';
-import { SITE_NAME } from '@/utils/siteInfo';
+import { Link } from "react-router-dom";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Truck,
+  MessageCircle,
+  ClipboardList,
+} from "lucide-react";
+import { useSettingsStore } from "@/stores/settingsStore";
+import { buildWhatsAppUrl } from "@/utils/whatsapp";
+import { SITE_NAME } from "@/utils/siteInfo";
 // The newsletter signup is switched off for now (nothing can send a campaign yet).
 // To bring it back: import NewsletterForm from './NewsletterForm' and render <NewsletterForm /> in this band.
 
@@ -25,13 +32,17 @@ const Footer = () => {
                 Need a quote?
               </h3>
               <p className="text-sm text-white/60">
-                Tell us what you need and we'll agree the price and delivery with you directly.
+                Tell us what you need and we'll agree the price and delivery
+                with you directly.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
               {whatsapp && (
                 <a
-                  href={buildWhatsAppUrl(whatsapp, "Hello! I'd like a quote for your products.")}
+                  href={buildWhatsAppUrl(
+                    whatsapp,
+                    "Hello! I'd like a quote for your products."
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#25D366] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#1ebe5b]"
@@ -56,10 +67,13 @@ const Footer = () => {
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
             <Link to="/" className="inline-block mb-4">
-              <span className="text-2xl font-display font-black text-mojo-red">MOJO</span>
+              <span className="text-2xl font-display font-black text-white">
+                ABL
+              </span>
             </Link>
             <p className="text-sm text-white/60 leading-relaxed mb-4 max-w-xs">
-              {SITE_NAME}. Wholesale cartons of Mojo soft drinks, snacks and groceries.
+              {SITE_NAME}. Wholesale cartons of Mojo soft drinks, snacks and
+              groceries.
             </p>
           </div>
 
@@ -70,11 +84,11 @@ const Footer = () => {
             </h4>
             <ul className="space-y-2.5">
               {[
-                { label: 'Products', path: '/shop' },
-                { label: 'Inquiry List', path: '/inquiry' },
-                { label: 'About Us', path: '/about-us' },
-                { label: 'My Inquiries', path: '/account/inquiries' },
-                { label: 'My Account', path: '/account/profile' },
+                { label: "Products", path: "/shop" },
+                { label: "Inquiry List", path: "/inquiry" },
+                { label: "About Us", path: "/about-us" },
+                { label: "My Inquiries", path: "/account/inquiries" },
+                { label: "My Account", path: "/account/profile" },
               ].map((link) => (
                 <li key={link.path}>
                   <Link
@@ -95,9 +109,9 @@ const Footer = () => {
             </h4>
             <ul className="space-y-2.5">
               {[
-                { label: 'Privacy Policy', path: '/privacy-policy' },
-                { label: 'Terms & Conditions', path: '/terms-and-conditions' },
-                { label: 'Refund & Returns', path: '/refund-returns' },
+                { label: "Privacy Policy", path: "/privacy-policy" },
+                { label: "Terms & Conditions", path: "/terms-and-conditions" },
+                { label: "Refund & Returns", path: "/refund-returns" },
               ].map((link) => (
                 <li key={link.path}>
                   <Link
@@ -120,7 +134,10 @@ const Footer = () => {
               {phone && (
                 <li className="flex items-start gap-2.5">
                   <Phone className="w-4 h-4 text-mojo-gold mt-0.5 shrink-0" />
-                  <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="text-sm text-white/50 hover:text-mojo-gold transition-colors">
+                  <a
+                    href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                    className="text-sm text-white/50 hover:text-mojo-gold transition-colors"
+                  >
                     {phone}
                   </a>
                 </li>
@@ -128,7 +145,10 @@ const Footer = () => {
               {email && (
                 <li className="flex items-start gap-2.5">
                   <Mail className="w-4 h-4 text-mojo-gold mt-0.5 shrink-0" />
-                  <a href={`mailto:${email}`} className="text-sm text-white/50 hover:text-mojo-gold transition-colors">
+                  <a
+                    href={`mailto:${email}`}
+                    className="text-sm text-white/50 hover:text-mojo-gold transition-colors"
+                  >
                     {email}
                   </a>
                 </li>
@@ -139,7 +159,9 @@ const Footer = () => {
                   <span className="text-sm text-white/50">
                     {address}
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                        address
+                      )}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-1 block text-xs text-mojo-gold/80 hover:text-mojo-gold transition-colors"

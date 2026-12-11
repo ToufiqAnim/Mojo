@@ -1,12 +1,19 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowRight, Truck, Shield, Sparkles, MessageCircle, Package } from 'lucide-react';
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  Truck,
+  Shield,
+  Sparkles,
+  MessageCircle,
+  Package,
+} from "lucide-react";
 
-import Button from '@/components/common/Button';
-import SEO from '@/components/common/SEO';
-import CategoryTiles from '@/components/home/CategoryTiles';
-import FeaturedProducts from '@/components/home/FeaturedProducts';
+import Button from "@/components/common/Button";
+import SEO from "@/components/common/SEO";
+import CategoryTiles from "@/components/home/CategoryTiles";
+import FeaturedProducts from "@/components/home/FeaturedProducts";
 
 // The hero video now plays on every device. The check below, which showed the image hero on
 // phones, slow connections and low-power devices, is switched off for now.
@@ -46,7 +53,7 @@ const HomePage = () => {
     saveData: Boolean(navigator.connection?.saveData),
   }));
   // The three range pictures open the drinks category; the shop turns the slug into the category id
-  const drinksLink = '/shop?category=drinks-beverages';
+  const drinksLink = "/shop?category=drinks-beverages";
 
   const floatIce = {
     animate: {
@@ -72,7 +79,6 @@ const HomePage = () => {
     },
   };
 
-
   return (
     <>
       <SEO
@@ -80,7 +86,7 @@ const HomePage = () => {
         description="Akij Food & Beverage Canada — wholesale cartons of soft drinks, snacks and groceries. Browse the range and request a quote on WhatsApp."
       />
 
-{/* Hero Section - Background Banner Variant */}
+      {/* Hero Section - Background Banner Variant */}
       {useVideoHero ? (
         /* =========================
            VIDEO HERO
@@ -88,12 +94,18 @@ const HomePage = () => {
         <section className="relative overflow-hidden bg-[#050505] min-h-[560px] sm:min-h-[820px] lg:min-h-screen flex items-center">
           <div className="absolute inset-0 overflow-hidden">
             <video
-              key={heroVideo.isPhone ? 'phone' : 'desktop'}
+              key={heroVideo.isPhone ? "phone" : "desktop"}
               autoPlay={!heroVideo.saveData}
               loop
               muted
               playsInline
-              preload={heroVideo.saveData ? 'none' : heroVideo.isPhone ? 'metadata' : 'auto'}
+              preload={
+                heroVideo.saveData
+                  ? "none"
+                  : heroVideo.isPhone
+                  ? "metadata"
+                  : "auto"
+              }
               poster="/videos/mojo-hero-poster.webp"
               className="
                 absolute
@@ -105,7 +117,14 @@ const HomePage = () => {
               "
               onError={() => setUseVideoHero(false)}
             >
-              <source src={heroVideo.isPhone ? '/videos/mojo-hero-mobile.mp4' : '/videos/mojo-hero.mp4'} type="video/mp4" />
+              <source
+                src={
+                  heroVideo.isPhone
+                    ? "/videos/mojo-hero-mobile.mp4"
+                    : "/videos/mojo-hero.mp4"
+                }
+                type="video/mp4"
+              />
             </video>
 
             <img
@@ -132,12 +151,16 @@ const HomePage = () => {
 
           <motion.div
             animate={{ y: [0, -18, 0], opacity: [0.3, 0.7, 0.3] }}
-            transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
             className="absolute top-[18%] left-[63%] w-2 h-2 rounded-full bg-white/70 blur-[1px]"
           />
           <motion.div
-            animate={{ y: [0, -22, 0], x: [0, 6, 0], opacity: [0.2, 0.55, 0.2] }}
-            transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+            animate={{
+              y: [0, -22, 0],
+              x: [0, 6, 0],
+              opacity: [0.2, 0.55, 0.2],
+            }}
+            transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
             className="absolute top-[30%] left-[75%] w-3 h-3 rounded-full bg-mojo-red/70 blur-[1px]"
           />
 
@@ -146,7 +169,7 @@ const HomePage = () => {
               <motion.div
                 initial={{ opacity: 0, x: -40 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8, ease: 'easeOut' }}
+                transition={{ duration: 0.8, ease: "easeOut" }}
                 className="relative z-20 text-center lg:text-left max-w-[720px]"
               >
                 <motion.div
@@ -209,7 +232,7 @@ const HomePage = () => {
                       className="group w-full sm:min-w-[240px] px-8 sm:px-10 py-4 sm:py-5 bg-mojo-red hover:bg-[#A31B21] text-white text-base sm:text-[1.15rem] font-bold rounded-2xl transition-all duration-300 shadow-[0_20px_45px_rgba(196,33,40,0.38)]"
                     >
                       <span className="inline-flex items-center justify-center gap-3">
-                        Get Your Mojo
+                        Get Your Products
                         <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
                       </span>
                     </motion.button>
@@ -249,7 +272,7 @@ const HomePage = () => {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 1.6, ease: 'easeOut' }}
+            transition={{ duration: 1.6, ease: "easeOut" }}
             className="absolute inset-0"
           >
             <div className="absolute inset-0 bg-[linear-gradient(170deg,#7DD9EA_0%,#9B7FCC_45%,#E0167A_100%)]" />
@@ -296,14 +319,14 @@ const HomePage = () => {
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.8, ease: 'easeOut' }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
               className="text-center z-30 flex flex-col items-center"
             >
               <h1
                 className="text-7xl sm:text-8xl md:text-9xl lg:text-[9rem] font-black italic leading-[0.95] tracking-tight text-[#1c3241] mb-12"
                 style={{
                   textShadow:
-                    '4px 4px 0px #fff, -4px -4px 0px #fff, 4px -4px 0px #fff, -4px 4px 0px #fff, 0px 4px 0px #fff, 0px -4px 0px #fff, 4px 0px 0px #fff, -4px 0px 0px #fff',
+                    "4px 4px 0px #fff, -4px -4px 0px #fff, 4px -4px 0px #fff, -4px 4px 0px #fff, 0px 4px 0px #fff, 0px -4px 0px #fff, 4px 0px 0px #fff, -4px 0px 0px #fff",
                 }}
               >
                 Now In
@@ -325,37 +348,49 @@ const HomePage = () => {
         </section>
       )}
 
-{/* Product strip: three equal cards, same size and shape on every screen */}
-<section className="bg-[#0a0a0a] py-12 sm:py-16">
-  <div className="max-w-5xl mx-auto px-4">
-    <div className="text-center mb-8 sm:mb-10">
-      <h2 className="text-2xl sm:text-3xl font-display font-bold text-white">The Mojo range</h2>
-      <p className="mt-2 text-sm sm:text-base text-white/60">Bold flavours, sold by the carton.</p>
-    </div>
-    <div className="grid grid-cols-3 gap-3 sm:gap-6">
-      {[
-        { src: '/images/product-naga.webp', alt: 'Mojo Naga with a burger' },
-        { src: '/images/product-zero.webp', alt: 'Mojo can: fit is on' },
-        { src: '/images/product-classic.webp', alt: 'Mojo can with a red splash' },
-      ].map((card, i) => (
-        <Link
-          key={card.src}
-          to={drinksLink}
-          className={`group block overflow-hidden rounded-xl sm:rounded-2xl border border-white/10 bg-black shadow-lg shadow-black/40 transition-all duration-300 hover:-translate-y-1 hover:border-white/40 ${i === 1 ? 'sm:-translate-y-3' : ''}`}
-        >
-          <img
-            src={card.src}
-            alt={card.alt}
-            loading="lazy"
-            decoding="async"
-            className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        </Link>
-      ))}
-    </div>
-  </div>
-</section>
-{/* Ribon */}
+      {/* Product strip: three equal cards, same size and shape on every screen */}
+      <section className="bg-[#0a0a0a] py-12 sm:py-16">
+        <div className="max-w-5xl mx-auto px-4">
+          <div className="text-center mb-8 sm:mb-10">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-white">
+              The Mojo range
+            </h2>
+            <p className="mt-2 text-sm sm:text-base text-white/60">
+              Bold flavours, sold by the carton.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-3 sm:gap-6">
+            {[
+              {
+                src: "/images/product-naga.webp",
+                alt: "Mojo Naga with a burger",
+              },
+              { src: "/images/product-zero.webp", alt: "Mojo can: fit is on" },
+              {
+                src: "/images/product-classic.webp",
+                alt: "Mojo can with a red splash",
+              },
+            ].map((card, i) => (
+              <Link
+                key={card.src}
+                to={drinksLink}
+                className={`group block overflow-hidden rounded-xl sm:rounded-2xl border border-white/10 bg-black shadow-lg shadow-black/40 transition-all duration-300 hover:-translate-y-1 hover:border-white/40 ${
+                  i === 1 ? "sm:-translate-y-3" : ""
+                }`}
+              >
+                <img
+                  src={card.src}
+                  alt={card.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+      {/* Ribon */}
 
       {/* Categories + real products, so visitors see the range straight away */}
       <CategoryTiles />
@@ -366,10 +401,26 @@ const HomePage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
             {[
-              { icon: Truck, title: '3-5 Days Delivery', desc: 'Mainland CANADA shipping' },
-              { icon: Shield, title: 'Quality Assured', desc: 'Premium ingredients' },
-              { icon: MessageCircle, title: 'Quotes on WhatsApp', desc: 'Agree your price directly with us' },
-              { icon: Package, title: 'Bulk Cartons', desc: 'Wholesale quantities' },
+              {
+                icon: Truck,
+                title: "3-5 Days Delivery",
+                desc: "Mainland CANADA shipping",
+              },
+              {
+                icon: Shield,
+                title: "Quality Assured",
+                desc: "Premium ingredients",
+              },
+              {
+                icon: MessageCircle,
+                title: "Quotes on WhatsApp",
+                desc: "Agree your price directly with us",
+              },
+              {
+                icon: Package,
+                title: "Bulk Cartons",
+                desc: "Wholesale quantities",
+              },
             ].map((item, i) => (
               <div
                 key={i}
@@ -378,15 +429,15 @@ const HomePage = () => {
                 <div className="w-12 h-12 rounded-xl bg-mojo-gray-100 flex items-center justify-center">
                   <item.icon className="w-5 h-5 text-mojo-gray-700" />
                 </div>
-                <h3 className="text-sm font-semibold text-mojo-gray-800">{item.title}</h3>
+                <h3 className="text-sm font-semibold text-mojo-gray-800">
+                  {item.title}
+                </h3>
                 <p className="text-xs text-mojo-gray-500">{item.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
-
-
 
       {/* CTA Section */}
       <section className="relative overflow-hidden">
@@ -396,7 +447,8 @@ const HomePage = () => {
               Ready to Stock Mojo?
             </h2>
             <p className="text-white/80 mb-8 max-w-md mx-auto text-lg">
-              Choose your products and send an inquiry. We'll agree the price and delivery with you on WhatsApp.
+              Choose your products and send an inquiry. We'll agree the price
+              and delivery with you on WhatsApp.
             </p>
             <Link to="/shop">
               <Button variant="primary" size="xl">
