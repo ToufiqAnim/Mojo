@@ -1,0 +1,13 @@
+# Security headers for the website (Cloudflare reads this file from the built site).
+#
+# WHEN THE DOMAIN CHANGES: in Content-Security-Policy below, replace
+#   https://mojo-r2gn.onrender.com
+# with the real API address (for example https://api.yourdomain.com) in connect-src.
+# If the site and API share one domain you can keep both addresses there while moving.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self'; connect-src 'self' https://mojo-r2gn.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000

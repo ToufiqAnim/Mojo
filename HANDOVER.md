@@ -50,5 +50,15 @@ Everything that costs money or holds your data should be in **your** name. Add t
 - [ ] Who to contact if the site goes down, and the expected response time.
 - [ ] Anything not included (e.g. online payments, a newsletter, new features) is quoted separately.
 
+## 6. Security checklist (do before launch and when accounts move)
+The backend was reviewed on 2026-12-16: logins, cookies, input checks, admin-only routes, uploads and secrets handling are in good shape. These items are still open:
+- [ ] **Cookie setting:** staging uses `COOKIE_SAMESITE=none`. Once the site and the API share one domain (for example `yourdomain.com` and `api.yourdomain.com`), delete that variable on Render so it returns to the safe default (`strict` in production). Do not launch with `none`.
+- [ ] **Database access:** Atlas currently allows `0.0.0.0/0` (any address, password still required). If the backend moves to a paid Render plan, restrict access to Render's addresses.
+- [ ] **Clean-up:** delete test inquiries and test users, and the old `test` and `mojo-test-*` databases in Atlas.
+- [ ] **Admin account:** the only admin is the client's, with a strong unique password. Any password ever pasted into chat or notes is changed or not used anywhere.
+- [ ] **Change every secret when the accounts move:** JWT secret (32+ random characters), database user password, Cloudinary API secret, Brevo SMTP key, Google client secret. Keep them in a password manager, never in chat or email.
+- [ ] **Two-factor sign-in** on GitHub, Render, Cloudflare, MongoDB Atlas, Cloudinary, Brevo and the domain registrar.
+- [ ] **Minor, can wait:** run `npm audit fix` in `server/` (one moderate `semver` advisory). Password reset links contain a one-time token that shows in Render's request logs; it expires and works once, so the risk is low.
+
 ## Contacts
 Developer: [name, email, phone]  ·  Client owner: [name, email, phone]  ·  Handover date: [date]
