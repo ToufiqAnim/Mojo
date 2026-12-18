@@ -83,7 +83,7 @@ const HomePage = () => {
     <>
       <SEO
         title="Home"
-        description="Akij Food & Beverage Canada — wholesale cartons of soft drinks, snacks and groceries. Browse the range and request a quote on WhatsApp."
+        description="B YOU INTERNATIONAL — wholesale cartons of soft drinks, snacks and groceries. Browse the range and request a quote on WhatsApp."
       />
 
       {/* Hero Section - Background Banner Variant */}

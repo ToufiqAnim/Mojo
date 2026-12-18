@@ -15,7 +15,7 @@ const bannerSchema = new mongoose.Schema(
 
 const siteSettingsSchema = new mongoose.Schema(
   {
-    siteName: { type: String, default: 'Akij Food & Beverage Canada' },
+    siteName: { type: String, default: 'B YOU INTERNATIONAL' },
     tagline: { type: String, default: "The Real Alternative Cola" },
     contactPhone: { type: String, default: "" }, // set in Admin → Settings
     whatsappNumber: {
