@@ -2,6 +2,7 @@ import { Outlet, NavLink, Link } from 'react-router-dom';
 import { useNewInquiryCount } from '@/hooks/useNewInquiryCount';
 import { Suspense } from 'react';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
+import Logo from '@/components/common/Logo';
 import {
   LayoutDashboard, Package, Tag, ShoppingCart, Users,
   Settings, FileText, Mail, ArrowLeft, Menu, X, MessageCircle, Bell,
@@ -24,8 +25,8 @@ const SidebarContent = ({ newInquiries, onNavigate }) => (
   <>
     {/* Logo */}
     <div className="px-4 py-5 border-b border-white/10">
-      <Link to="/admin/dashboard" className="flex items-center gap-2">
-        <span className="text-xl font-display font-black text-mojo-red">MOJO</span>
+      <Link to="/admin/dashboard" className="flex flex-col items-start gap-2">
+        <Logo variant="light" showTagline={false} />
         <span className="text-xs font-medium text-mojo-gray-400 bg-white/10 px-2 py-0.5 rounded-full">
           Admin
         </span>

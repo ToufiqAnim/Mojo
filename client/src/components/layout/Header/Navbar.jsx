@@ -15,13 +15,9 @@ import { useUIStore } from "@/stores/uiStore";
 import InquiryIcon from "./InquiryIcon";
 import TopBar from "./TopBar";
 import MobileMenu from "./MobileMenu";
+import Logo from "@/components/common/Logo";
+import { NAV_LINKS, navTarget, isNavActive } from "@/utils/navLinks";
 import { cn } from "@/utils/cn";
-
-const navLinks = [
-  { label: "Home", path: "/" },
-  { label: "Products", path: "/shop" },
-  { label: "About Us", path: "/about-us" },
-];
 
 const Navbar = () => {
   const { isAuthenticated, user, logout } = useAuthStore();
@@ -54,11 +50,11 @@ const Navbar = () => {
         )}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 lg:h-20">
+          <div className="flex items-center justify-between h-16 xl:h-20">
             {/* Mobile menu toggle */}
             <button
               onClick={toggleMobileMenu}
-              className="lg:hidden relative p-2 rounded-lg hover:bg-mojo-gray-100"
+              className="xl:hidden relative p-2 rounded-lg hover:bg-mojo-gray-100"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
@@ -69,21 +65,23 @@ const Navbar = () => {
             </button>
 
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2">
-              <img src="/images/logo.png" alt="" className="w-20" />
+            <Link to="/" className="flex items-center" aria-label="Home">
+              <Logo />
             </Link>
 
             {/* Desktop nav */}
-            <nav className="hidden lg:flex items-center gap-1">
-              {navLinks.map((link) => (
+            <nav className="hidden xl:flex items-center gap-1">
+              {NAV_LINKS.map((link) => (
                 <Link
-                  key={link.path}
-                  to={link.path}
+                  key={link.label}
+                  to={navTarget(link)}
                   className={cn(
-                    "px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200",
-                    location.pathname === link.path
-                      ? "bg-mojo-gray-100 text-mojo-gray-900"
-                      : "text-mojo-gray-700 hover:bg-mojo-gray-100 hover:text-mojo-gray-900"
+                    // Hover: the item lifts slightly and a gold line (the logo colour) slides in from the left
+                    "relative px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 hover:-translate-y-0.5",
+                    "after:absolute after:left-3 after:right-3 after:bottom-1 after:h-0.5 after:origin-left after:rounded-full after:bg-[#b99a62] after:transition-transform after:duration-300 hover:after:scale-x-100",
+                    isNavActive(link, location)
+                      ? "bg-mojo-gray-100 text-mojo-gray-900 after:scale-x-100"
+                      : "text-mojo-gray-700 hover:bg-mojo-gray-100 hover:text-mojo-gray-900 after:scale-x-0"
                   )}
                 >
                   {link.label}
@@ -97,7 +95,7 @@ const Navbar = () => {
               {user?.role !== "admin" && <InquiryIcon />}
 
               {/* Desktop user menu */}
-              <div className="hidden lg:block relative">
+              <div className="hidden xl:block relative">
                 {isAuthenticated ? (
                   <>
                     <button

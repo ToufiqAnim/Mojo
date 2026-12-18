@@ -3,12 +3,9 @@ import { X, ChevronRight, User, LogOut, LayoutDashboard, MessageCircle } from 'l
 import CountBadge from './CountBadge';
 import { useUIStore } from '@/stores/uiStore';
 import { useAuthStore } from '@/stores/authStore';
+import Logo from '@/components/common/Logo';
+import { NAV_LINKS, navTarget } from '@/utils/navLinks';
 
-const navLinks = [
-  { label: 'Home', path: '/' },
-  { label: 'Products', path: '/shop' },
-  { label: 'About Us', path: '/about-us' },
-];
 
 const MobileMenu = ({ newInquiries = 0 }) => {
   const { mobileMenuOpen, closeMobileMenu } = useUIStore();
@@ -25,16 +22,14 @@ const MobileMenu = ({ newInquiries = 0 }) => {
     <>
       {/* Overlay */}
       <div
-        className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+        className="fixed inset-0 bg-black/50 z-40 xl:hidden"
         onClick={closeMobileMenu}
       />
 
       {/* Drawer */}
-      <div className="fixed inset-y-0 left-0 w-80 max-w-[85vw] bg-white z-50 lg:hidden shadow-2xl animate-slide-down">
+      <div className="fixed inset-y-0 left-0 w-80 max-w-[85vw] bg-white z-50 xl:hidden shadow-2xl animate-slide-down">
         <div className="flex items-center justify-between p-4 border-b border-mojo-gray-200">
-          <span className="text-xl font-display font-bold text-mojo-red">
-            MOJO
-          </span>
+          <Logo showTagline={false} />
           <button
             onClick={closeMobileMenu}
             className="p-2 rounded-lg hover:bg-mojo-gray-100"
@@ -44,15 +39,15 @@ const MobileMenu = ({ newInquiries = 0 }) => {
         </div>
 
         <nav className="py-4">
-          {navLinks.map((link) => (
+          {NAV_LINKS.map((link) => (
             <Link
-              key={link.path}
-              to={link.path}
+              key={link.label}
+              to={navTarget(link)}
               onClick={closeMobileMenu}
-              className="flex items-center justify-between px-6 py-3.5 text-mojo-gray-800 hover:bg-mojo-gray-50 hover:text-mojo-gray-900 transition-colors font-medium"
+              className="group flex items-center justify-between px-6 py-3.5 text-mojo-gray-800 hover:bg-mojo-gray-50 hover:text-mojo-gray-900 hover:pl-8 transition-all duration-300 font-medium"
             >
               {link.label}
-              <ChevronRight className="w-4 h-4 text-mojo-gray-400" />
+              <ChevronRight className="w-4 h-4 text-mojo-gray-400 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           ))}
         </nav>

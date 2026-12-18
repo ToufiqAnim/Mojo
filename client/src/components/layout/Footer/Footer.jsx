@@ -10,6 +10,7 @@ import {
 import { useSettingsStore } from "@/stores/settingsStore";
 import { buildWhatsAppUrl } from "@/utils/whatsapp";
 import { SITE_NAME } from "@/utils/siteInfo";
+import Logo from "@/components/common/Logo";
 // The newsletter signup is switched off for now (nothing can send a campaign yet).
 // To bring it back: import NewsletterForm from './NewsletterForm' and render <NewsletterForm /> in this band.
 
@@ -66,10 +67,8 @@ const Footer = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
-            <Link to="/" className="inline-block mb-4">
-              <span className="text-2xl font-display font-black text-white">
-                ABL
-              </span>
+            <Link to="/" className="inline-block mb-4" aria-label="Home">
+              <Logo variant="light" />
             </Link>
             <p className="text-sm text-white/60 leading-relaxed mb-4 max-w-xs">
               {SITE_NAME}. Wholesale cartons of Mojo soft drinks, snacks and

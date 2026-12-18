@@ -8,6 +8,8 @@ import {
   Sparkles,
   MessageCircle,
   Package,
+  Search,
+  ClipboardList,
 } from "lucide-react";
 
 import Button from "@/components/common/Button";
@@ -433,6 +435,66 @@ const HomePage = () => {
                   {item.title}
                 </h3>
                 <p className="text-xs text-mojo-gray-500">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How it works (the "How It Works" menu item scrolls here) */}
+      <section id="how-it-works" className="scroll-mt-24 bg-white py-14 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-10">
+            <p className="text-xs font-bold uppercase tracking-[0.19em] text-mojo-red">
+              Working with us
+            </p>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-display font-bold text-mojo-gray-900">
+              A straightforward wholesale inquiry.
+            </h2>
+            <p className="mt-3 text-mojo-gray-600">
+              Tell us about your business and the products you want. We agree
+              the price and delivery with you directly.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {[
+              {
+                icon: Search,
+                title: "Explore Products",
+                desc: "Browse the range and choose the cartons that suit your business.",
+              },
+              {
+                icon: ClipboardList,
+                title: "Send an Inquiry",
+                desc: "Add products to your inquiry list and tell us your details.",
+              },
+              {
+                icon: MessageCircle,
+                title: "Discuss Details",
+                desc: "We follow up on WhatsApp about availability, price and requirements.",
+              },
+              {
+                icon: Truck,
+                title: "Coordinate Supply",
+                desc: "Once agreed, we confirm the order and arrange delivery with you.",
+              },
+            ].map((step, i) => (
+              <div
+                key={step.title}
+                className="rounded-xl border border-mojo-gray-100 bg-mojo-gray-50 p-6"
+              >
+                <div className="flex items-center justify-between mb-5">
+                  <div className="w-11 h-11 rounded-lg bg-white border border-mojo-gray-200 flex items-center justify-center">
+                    <step.icon className="w-5 h-5 text-mojo-gray-700" />
+                  </div>
+                  <span className="text-sm font-bold text-mojo-gray-300">
+                    0{i + 1}
+                  </span>
+                </div>
+                <h3 className="text-lg font-semibold text-mojo-gray-900">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm text-mojo-gray-600">{step.desc}</p>
               </div>
             ))}
           </div>
