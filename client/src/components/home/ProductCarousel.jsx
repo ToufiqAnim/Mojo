@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import { productApi } from '@/api/productApi';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { PRODUCT_PLACEHOLDER } from '@/utils/placeholder';
@@ -139,7 +139,17 @@ const ProductCarousel = () => {
   };
 
   if (!loading && n === 0) return null;
-  if (loading) return <div style={{ height: 380 }} aria-hidden="true" />;
+  if (loading) {
+    return (
+      <div
+        role="status"
+        className="flex h-[300px] items-center justify-center gap-2 text-sm font-medium text-white/60"
+      >
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        Loading
+      </div>
+    );
+  }
 
   return (
     <div className="relative pb-0">
