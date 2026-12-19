@@ -16,6 +16,7 @@ import Button from "@/components/common/Button";
 import SEO from "@/components/common/SEO";
 import CategoryTiles from "@/components/home/CategoryTiles";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
+import ProductCarousel from "@/components/home/ProductCarousel";
 
 // The hero video now plays on every device. The check below, which showed the image hero on
 // phones, slow connections and low-power devices, is switched off for now.
@@ -44,6 +45,8 @@ import FeaturedProducts from "@/components/home/FeaturedProducts";
 //
 //   return canUseVideo;
 // };
+
+const SHOW_HOW_IT_WORKS = false;
 
 const HomePage = () => {
   // The image hero is now only a fallback if the video file fails to load (see onError on the <video>)
@@ -105,8 +108,8 @@ const HomePage = () => {
                 heroVideo.saveData
                   ? "none"
                   : heroVideo.isPhone
-                  ? "metadata"
-                  : "auto"
+                    ? "metadata"
+                    : "auto"
               }
               poster="/videos/mojo-hero-poster.webp"
               className="
@@ -191,16 +194,18 @@ const HomePage = () => {
                   className="
                     text-[3.1rem]
                     leading-[0.95]
-                    tracking-[-0.03em]
+                    tracking-wide]
                     sm:text-[3.4rem]
                     lg:text-[4.5rem]
                     xl:text-[5.5rem]
                     font-display font-black text-white mb-6 sm:mb-8
+                    
+                   
                   "
                 >
                   The Real
                   <br />
-                  <span className="text-[#ff3b30] drop-shadow-[0_0_24px_rgba(255,59,48,0.35)]">
+                  <span className="text-[#ff3b30] drop-shadow-[0_0_24px_rgba(255,59,48,0.35)] ">
                     Alternative
                   </span>
                   <br />
@@ -350,9 +355,9 @@ const HomePage = () => {
         </section>
       )}
 
-      {/* Product strip: three equal cards, same size and shape on every screen */}
-      <section className="bg-[#0a0a0a] py-12 sm:py-16">
-        <div className="max-w-5xl mx-auto px-4">
+      {/* Product strip: the three cans fanned out, with the heading above */}
+      <section className="bg-gradient-to-b from-[#050505] to-[#0a0a0a] overflow-x-clip overflow-y-visible py-8 sm:py-10 relative isolate">
+        <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-8 sm:mb-10">
             <h2 className="text-2xl sm:text-3xl font-display font-bold text-white">
               The Mojo range
@@ -361,34 +366,43 @@ const HomePage = () => {
               Bold flavours, sold by the carton.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-3 sm:gap-6">
+          <div className="flex justify-center items-end gap-2 sm:gap-5 lg:gap-8">
             {[
-              {
-                src: "/images/product-naga.webp",
-                alt: "Mojo Naga with a burger",
-              },
-              { src: "/images/product-zero.webp", alt: "Mojo can: fit is on" },
-              {
-                src: "/images/product-classic.webp",
-                alt: "Mojo can with a red splash",
-              },
-            ].map((card, i) => (
-              <Link
+              { src: "/images/product-naga.webp", alt: "Mojo Naga with a burger", rotate: -8, y: 20, scale: 0.9, z: 1 },
+              { src: "/images/product-zero.webp", alt: "Mojo can: fit is on", rotate: 0, y: 0, scale: 1.1, z: 5 },
+              { src: "/images/product-classic.webp", alt: "Mojo can with a red splash", rotate: 8, y: 20, scale: 0.9, z: 1 },
+            ].map((card) => (
+              <motion.div
                 key={card.src}
-                to={drinksLink}
-                className={`group block overflow-hidden rounded-xl sm:rounded-2xl border border-white/10 bg-black shadow-lg shadow-black/40 transition-all duration-300 hover:-translate-y-1 hover:border-white/40 ${
-                  i === 1 ? "sm:-translate-y-3" : ""
-                }`}
+                className="w-1/3 max-w-[180px] sm:max-w-[240px] lg:max-w-[310px] relative group"
+                style={{ zIndex: card.z }}
+                initial={{ rotate: card.rotate, y: card.y, scale: card.scale }}
+                animate={{ rotate: card.rotate, y: card.y, scale: card.scale }}
+                whileHover={{
+                  rotate: 0,
+                  y: -16,
+                  scale: 1.12,
+                  zIndex: 10,
+                  transition: { duration: 0.4, ease: "easeOut" },
+                }}
               >
-                <img
-                  src={card.src}
-                  alt={card.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              </Link>
+                <Link to={drinksLink} className="block">
+                  <div className="h-[190px] sm:h-[260px] lg:h-[340px] flex items-end justify-center">
+                    <img
+                      src={card.src}
+                      alt={card.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-auto object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.6)] transition-all duration-500 group-hover:drop-shadow-[0_30px_50px_rgba(196,33,40,0.3)]"
+                    />
+                  </div>
+                </Link>
+              </motion.div>
             ))}
+          </div>
+
+          <div className="mt-6 sm:mt-10">
+            <ProductCarousel />
           </div>
         </div>
       </section>
@@ -441,8 +455,12 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* How it works (the "How It Works" menu item scrolls here) */}
-      <section id="how-it-works" className="scroll-mt-24 bg-white py-14 sm:py-20">
+      {/* How it works. Hidden for now: set SHOW_HOW_IT_WORKS to true (top of this file) to show it again */}
+      {SHOW_HOW_IT_WORKS && (
+      <section
+        id="how-it-works"
+        className="scroll-mt-24 bg-white py-14 sm:py-20"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
             <p className="text-xs font-bold uppercase tracking-[0.19em] text-mojo-red">
@@ -500,13 +518,14 @@ const HomePage = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* CTA Section */}
       <section className="relative overflow-hidden">
         <div className="bg-mojo-dark">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 text-center relative">
             <h2 className="text-3xl sm:text-4xl font-display font-bold text-white mb-4">
-              Ready to Stock Mojo?
+              Ready to Stock Up?
             </h2>
             <p className="text-white/80 mb-8 max-w-md mx-auto text-lg">
               Choose your products and send an inquiry. We'll agree the price

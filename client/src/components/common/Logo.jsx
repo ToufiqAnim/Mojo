@@ -14,7 +14,7 @@ const Logo = ({ variant = "dark", showTagline = true, className }) => {
     <span className={cn("inline-flex items-center gap-3", className)}>
       <span
         aria-hidden="true"
-        className="grid h-[38px] w-[38px] shrink-0 place-items-center border border-[#b99a62] text-[1.35rem] leading-none text-[#b99a62]"
+        className="grid h-[38px] w-[38px] shrink-0 place-items-center border border-[#b99a62] text-[1.6rem] leading-none text-[#b99a62]"
         style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
       >
         B
@@ -31,7 +31,7 @@ const Logo = ({ variant = "dark", showTagline = true, className }) => {
         {showTagline && (
           <span
             className={cn(
-              "mt-[5px] text-[0.55rem] font-semibold uppercase leading-none tracking-[0.17em]",
+              "mt-[5px] hidden whitespace-nowrap min-[370px]:block text-[0.5rem] font-semibold uppercase leading-none tracking-[0.08em] sm:text-[0.55rem] sm:tracking-[0.17em]",
               light ? "text-[#aaa99f]" : "text-[#77786f]"
             )}
           >

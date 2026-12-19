@@ -9,7 +9,7 @@ const InquiryIcon = () => {
   return (
     <Link
       to="/inquiry"
-      className="relative flex items-center gap-1.5 p-2 rounded-lg hover:bg-mojo-gray-100 transition-colors group"
+      className="relative -mr-3 xl:mr-0 flex items-center gap-1.5 p-2 rounded-lg hover:bg-mojo-gray-100 transition-colors group"
       aria-label={`Inquiry list (${itemCount} products)`}
     >
       <ClipboardList className="w-5 h-5 text-mojo-gray-700 group-hover:text-mojo-gray-900 transition-colors" />

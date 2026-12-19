@@ -76,8 +76,10 @@ const Footer = () => {
             </p>
           </div>
 
+          {/* Quick Links + Legal: side by side on phones, separate grid columns from tablet up (sm:contents) */}
+          <div className="flex gap-6 sm:contents">
           {/* Quick Links */}
-          <div>
+          <div className="flex-1 min-w-0">
             <h4 className="text-sm font-semibold uppercase tracking-wider text-white/80 mb-4">
               Quick Links
             </h4>
@@ -102,7 +104,7 @@ const Footer = () => {
           </div>
 
           {/* Legal */}
-          <div>
+          <div className="flex-1 min-w-0">
             <h4 className="text-sm font-semibold uppercase tracking-wider text-white/80 mb-4">
               Legal
             </h4>
@@ -122,6 +124,7 @@ const Footer = () => {
                 </li>
               ))}
             </ul>
+          </div>
           </div>
 
           {/* Contact */}

@@ -54,7 +54,7 @@ const Navbar = () => {
             {/* Mobile menu toggle */}
             <button
               onClick={toggleMobileMenu}
-              className="xl:hidden relative p-2 rounded-lg hover:bg-mojo-gray-100"
+              className="xl:hidden relative -ml-3 p-2 rounded-lg hover:bg-mojo-gray-100"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />

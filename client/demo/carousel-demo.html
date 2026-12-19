@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Center-mode carousel demo</title>
+<style>
+  :root {
+    --red: #c42128;
+    --bg: #0a0a0a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(#050505, #0a0a0a 40%, #0a0a0a);
+    color: #fff;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---------- existing section (placeholder fan) ---------- */
+  .range { padding: 48px 16px 8px; text-align: center; }
+  .range h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); font-weight: 700; }
+  .range p { margin-top: 8px; color: rgba(255,255,255,.6); font-size: .95rem; }
+  .fan {
+    display: flex; justify-content: center; align-items: flex-end;
+    gap: clamp(8px, 2vw, 32px); margin-top: 40px;
+  }
+  .fan .ph {
+    width: 30%; max-width: 230px; aspect-ratio: 4/5; border-radius: 6px;
+    display: grid; place-items: center; font-weight: 800; letter-spacing: .06em;
+    color: rgba(255,255,255,.85); font-size: .8rem;
+    box-shadow: 0 20px 40px rgba(0,0,0,.6);
+  }
+  .fan .ph:nth-child(1) { transform: rotate(-8deg) translateY(20px) scale(.9); background: linear-gradient(135deg,#2b1a10,#7a2a10); }
+  .fan .ph:nth-child(2) { transform: scale(1.1); z-index: 2; background: linear-gradient(135deg,#10161f,#26384d); }
+  .fan .ph:nth-child(3) { transform: rotate(8deg) translateY(20px) scale(.9); background: linear-gradient(135deg,#a3140f,#ff6a2a); }
+
+  /* ---------- NEW: center-mode carousel ---------- */
+  .showcase { position: relative; padding: 70px 0 70px; }
+  .showcase-head { text-align: center; margin-bottom: 14px; }
+  .eyebrow {
+    display: inline-block; font-size: .72rem; font-weight: 700;
+    letter-spacing: .22em; text-transform: uppercase; color: #ff5a5a;
+  }
+  .showcase-head h3 { margin-top: 8px; font-size: clamp(1.3rem, 2.6vw, 1.7rem); font-weight: 700; }
+
+  .stage {
+    position: relative; height: var(--h, 380px);
+    margin-top: 8px; cursor: grab; touch-action: pan-y; user-select: none;
+    -webkit-user-select: none;
+  }
+  .stage.dragging { cursor: grabbing; }
+  /* soft red glow behind the active card */
+  .stage::before {
+    content: ""; position: absolute; left: 50%; top: 52%;
+    width: min(70vw, 620px); height: 60%; transform: translate(-50%,-50%);
+    background: radial-gradient(closest-side, rgba(196,33,40,.35), transparent);
+    filter: blur(30px); pointer-events: none;
+  }
+  /* fade the far edges into the background */
+  .stage::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 50;
+    background: linear-gradient(90deg, var(--bg) 0, transparent 14%, transparent 86%, var(--bg) 100%);
+  }
+
+  .card {
+    position: absolute; left: 50%; top: 50%;
+    width: var(--w, 240px); aspect-ratio: 4/5; border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 24px 50px rgba(0,0,0,.65);
+    will-change: transform, opacity;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 12px; text-align: left;
+  }
+  .card .num {
+    position: absolute; top: 10px; right: 12px; font-size: 2.4rem; font-weight: 900;
+    color: rgba(255,255,255,.14); line-height: 1;
+  }
+  .card .can {
+    position: absolute; left: 50%; top: 40%; width: 34%; aspect-ratio: 1/2.1;
+    transform: translate(-50%,-50%) rotate(8deg); border-radius: 10px / 14px;
+    background: linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.28) 35%, rgba(0,0,0,.35));
+    border: 1px solid rgba(255,255,255,.35);
+    box-shadow: 0 14px 24px rgba(0,0,0,.45);
+  }
+  .card .can::after {
+    content: "MOJO"; position: absolute; inset: 0; display: grid; place-items: center;
+    writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 900;
+    letter-spacing: .12em; font-size: clamp(.7rem, 1.2vw, .95rem); color: #fff;
+  }
+  .card .tag {
+    position: relative; font-size: .68rem; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase; opacity: .8;
+  }
+  .card .name { position: relative; margin-top: 3px; font-size: .95rem; font-weight: 800; }
+  .card .cta {
+    position: relative; margin-top: 8px; display: inline-flex; align-items: center; gap: 6px;
+    font-size: .68rem; font-weight: 700; padding: 6px 11px; border-radius: 999px;
+    background: var(--red); width: fit-content;
+    opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s;
+  }
+  .card.active .cta { opacity: 1; transform: none; }
+  .card.active { border-color: rgba(255,255,255,.4); }
+
+  .c0 { background: linear-gradient(160deg,#2a1208,#8a3012); }
+  .c1 { background: linear-gradient(160deg,#0f1722,#2c4560); }
+  .c2 { background: linear-gradient(160deg,#9c1410,#ff6a2a); }
+  .c3 { background: linear-gradient(160deg,#10281a,#2f8a52); }
+  .c4 { background: linear-gradient(160deg,#2a1040,#8a3fc2); }
+  .c5 { background: linear-gradient(160deg,#3a2a06,#d6a02a); }
+  .c6 { background: linear-gradient(160deg,#08283a,#1f9ac2); }
+
+  .controls {
+    display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 18px;
+  }
+  .arrow {
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.06); color: #fff; font-size: 1.1rem; cursor: pointer;
+    transition: background .2s, transform .2s, border-color .2s;
+  }
+  .arrow:hover { background: var(--red); border-color: var(--red); transform: scale(1.08); }
+  .dots { display: flex; gap: 8px; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 99px; border: 0; cursor: pointer;
+    background: rgba(255,255,255,.28); transition: width .3s, background .3s;
+  }
+  .dot.on { width: 26px; background: var(--red); }
+  .hint { text-align: center; margin-top: 14px; font-size: .78rem; color: rgba(255,255,255,.4); letter-spacing: .08em; }
+</style>
+</head>
+<body>
+
+<!-- The section that exists today -->
+<section class="range">
+  <h2>The Mojo range</h2>
+  <p>Bold flavours, sold by the carton.</p>
+  <div class="fan">
+    <div class="ph">IMAGE 1</div>
+    <div class="ph">IMAGE 2</div>
+    <div class="ph">IMAGE 3</div>
+  </div>
+</section>
+
+<!-- The new carousel, directly underneath -->
+<section class="showcase">
+  <div class="showcase-head">
+    <span class="eyebrow">Our flavours</span>
+    <h3>Swipe through the full lineup</h3>
+  </div>
+
+  <div class="stage" id="stage" aria-roledescription="carousel" aria-label="Mojo flavours"></div>
+
+  <div class="controls">
+    <button class="arrow" id="prev" aria-label="Previous">&#8592;</button>
+    <div class="dots" id="dots"></div>
+    <button class="arrow" id="next" aria-label="Next">&#8594;</button>
+  </div>
+  <p class="hint">Swipe on a phone &middot; drag with the mouse &middot; or use the arrow keys</p>
+</section>
+
+<script>
+  const items = [
+    { tag: "Classic", name: "Mojo Classic" },
+    { tag: "Zero sugar", name: "Mojo Zero" },
+    { tag: "Spicy", name: "Mojo Naga" },
+    { tag: "Citrus", name: "Mojo Lime" },
+    { tag: "Berry", name: "Mojo Berry" },
+    { tag: "Tropical", name: "Mojo Mango" },
+    { tag: "Cool", name: "Mojo Blue" },
+  ];
+  const n = items.length;
+  const stage = document.getElementById("stage");
+  const dotsEl = document.getElementById("dots");
+
+  const cards = items.map((it, i) => {
+    const el = document.createElement("div");
+    el.className = "card c" + (i % 7);
+    el.innerHTML =
+      '<span class="num">' + String(i + 1).padStart(2, "0") + "</span>" +
+      '<div class="can"></div>' +
+      '<span class="tag">' + it.tag + "</span>" +
+      '<span class="name">' + it.name + "</span>" +
+      '<span class="cta">View cartons &rarr;</span>';
+    el.addEventListener("click", () => { if (!moved) goTo(i); });
+    stage.appendChild(el);
+    const d = document.createElement("button");
+    d.className = "dot"; d.setAttribute("aria-label", "Go to " + it.name);
+    d.addEventListener("click", () => goTo(i));
+    dotsEl.appendChild(d);
+    return el;
+  });
+  const dots = [...dotsEl.children];
+
+  let pos = 0;          // current (float) position, in cards
+  let target = 0;       // where we are heading
+  let cardW = 240, gap = 170;
+  let dragging = false, moved = false, startX = 0, startPos = 0, lastX = 0, lastT = 0, vel = 0;
+
+  function measure() {
+    const vw = stage.clientWidth;
+    cardW = Math.max(110, Math.min(170, vw * 0.36));
+    if (vw > 700) cardW = Math.min(170, vw * 0.15);
+    gap = cardW * 0.72;
+    stage.style.setProperty("--w", cardW + "px");
+    stage.style.setProperty("--h", cardW * 1.25 + 80 + "px");
+  }
+
+  // shortest signed distance on a loop
+  function dist(i, p) {
+    let d = (i - p) % n;
+    if (d > n / 2) d -= n;
+    if (d < -n / 2) d += n;
+    return d;
+  }
+
+  function render() {
+    const active = ((Math.round(pos) % n) + n) % n;
+    cards.forEach((el, i) => {
+      const d = dist(i, pos), a = Math.abs(d);
+      const scale = Math.max(0.5, 1.12 - a * 0.26);
+      const x = d * gap;
+      const rot = d * -4;
+      el.style.transform =
+        "translate(-50%,-50%) translateX(" + x + "px) scale(" + scale + ") rotateY(" + rot + "deg)";
+      el.style.opacity = a > 3.2 ? 0 : Math.max(0.25, 1 - a * 0.28);
+      el.style.zIndex = 100 - Math.round(a * 10);
+      el.style.filter = "brightness(" + Math.max(0.45, 1 - a * 0.3) + ")";
+      el.style.pointerEvents = a > 3.2 ? "none" : "auto";
+      el.classList.toggle("active", i === active);
+    });
+    dots.forEach((d, i) => d.classList.toggle("on", i === active));
+  }
+
+  function goTo(i) {
+    // move along the shortest way round
+    target = Math.round(pos) + dist(i, Math.round(pos));
+  }
+
+  function tick() {
+    if (!dragging) {
+      pos += (target - pos) * 0.12;
+      if (Math.abs(target - pos) < 0.0005) pos = target;
+    }
+    render();
+    requestAnimationFrame(tick);
+  }
+
+  function down(x) {
+    dragging = true; moved = false; startX = lastX = x; startPos = pos; vel = 0; lastT = performance.now();
+    stage.classList.add("dragging");
+  }
+  function move(x) {
+    if (!dragging) return;
+    const dx = x - startX;
+    if (Math.abs(dx) > 5) moved = true;
+    pos = startPos - dx / gap;
+    const now = performance.now();
+    vel = (lastX - x) / gap / Math.max(1, now - lastT) * 16; // cards per frame
+    lastX = x; lastT = now;
+  }
+  function up() {
+    if (!dragging) return;
+    dragging = false; stage.classList.remove("dragging");
+    target = Math.round(pos + vel * 8);        // a flick carries a little further
+    setTimeout(() => { moved = false; }, 0);
+  }
+
+  stage.addEventListener("pointerdown", (e) => { stage.setPointerCapture(e.pointerId); down(e.clientX); });
+  stage.addEventListener("pointermove", (e) => move(e.clientX));
+  stage.addEventListener("pointerup", up);
+  stage.addEventListener("pointercancel", up);
+  stage.addEventListener("dragstart", (e) => e.preventDefault());
+
+  document.getElementById("prev").onclick = () => { target = Math.round(target) - 1; };
+  document.getElementById("next").onclick = () => { target = Math.round(target) + 1; };
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") target = Math.round(target) - 1;
+    if (e.key === "ArrowRight") target = Math.round(target) + 1;
+  });
+  window.addEventListener("resize", measure);
+
+  stage.style.perspective = "1000px";
+  measure();
+  tick();
+</script>
+</body>
+</html>
