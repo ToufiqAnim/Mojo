@@ -64,11 +64,11 @@ const Footer = () => {
 
       {/* Main Footer */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] gap-8">
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
             <Link to="/" className="inline-block mb-4" aria-label="Home">
-              <Logo variant="light" />
+              <Logo variant="light" stackTagline />
             </Link>
             <p className="text-sm text-white/60 leading-relaxed mb-4 max-w-xs">
               {SITE_NAME}

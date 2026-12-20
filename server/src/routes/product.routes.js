@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const productController = require('../controllers/product.controller');
-const { protect } = require('../middleware/auth');
+const { protect, optionalAuth } = require('../middleware/auth');
 const admin = require('../middleware/admin');
 const validate = require('../middleware/validate');
 const upload = require('../middleware/upload');
@@ -20,7 +20,7 @@ router.get('/admin/all', protect, admin, productController.getAllProductsAdmin);
 
 router.get('/admin/:id', protect, admin, productController.getProductByIdAdmin);
 
-router.get('/:slug', productController.getProductBySlug);
+router.get('/:slug', optionalAuth, productController.getProductBySlug);
 router.get('/:id/related', productController.getRelatedProducts);
 
 // Admin routes

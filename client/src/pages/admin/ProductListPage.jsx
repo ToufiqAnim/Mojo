@@ -13,6 +13,14 @@ import toast from 'react-hot-toast';
 import { useDebounce } from '@/hooks/useDebounce';
 import { PRODUCT_PLACEHOLDER } from '@/utils/placeholder';
 
+// A product with sizes shows the SKUs and HS codes of its sizes (an HS code shared by every size is shown once)
+const unique = (list) => [...new Set(list.filter(Boolean))];
+const skuText = (product) => (product.variants?.length ? unique(product.variants.map((v) => v.sku)) : unique([product.sku])).join(', ');
+const hsCodeText = (product) => {
+  const codes = product.variants?.length ? unique(product.variants.map((v) => v.hsCode)) : unique([product.hsCode]);
+  return codes.length ? codes.join(', ') : '—';
+};
+
 const ProductListPage = () => {
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
@@ -85,7 +93,7 @@ const ProductListPage = () => {
                 <thead className="bg-mojo-gray-50 border-b border-mojo-gray-100">
                   <tr>
                     <th className="text-left px-4 py-3 font-medium text-mojo-gray-600">Product</th>
-                    <th className="text-left px-4 py-3 font-medium text-mojo-gray-600 hidden sm:table-cell">SKU</th>
+                    <th className="text-left px-4 py-3 font-medium text-mojo-gray-600 hidden sm:table-cell">HS code</th>
                     <th className="text-right px-4 py-3 font-medium text-mojo-gray-600">Price</th>
                     <th className="text-right px-4 py-3 font-medium text-mojo-gray-600 hidden md:table-cell">Stock</th>
                     <th className="text-center px-4 py-3 font-medium text-mojo-gray-600 hidden md:table-cell">Status</th>
@@ -106,11 +114,14 @@ const ProductListPage = () => {
                           </div>
                           <div className="min-w-0">
                             <p className="font-medium text-mojo-gray-800 line-clamp-1">{product.name}</p>
-                            <p className="text-xs text-mojo-gray-400 line-clamp-1">{product.category?.name}</p>
+                            {/* The SKU stays visible here (the column next to it now shows the HS code); for sizes, each size's SKU */}
+                            <p className="text-xs text-mojo-gray-400 line-clamp-1">
+                              {[product.category?.name, skuText(product)].filter(Boolean).join(' · ')}
+                            </p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-mojo-gray-600 hidden sm:table-cell">{product.sku || '—'}</td>
+                      <td className="px-4 py-3 text-mojo-gray-600 hidden sm:table-cell">{hsCodeText(product)}</td>
                       <td className="px-4 py-3 text-right">
                         {product.isOnSale && product.salePrice != null ? (
                           <div>

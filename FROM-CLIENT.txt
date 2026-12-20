@@ -1,0 +1,88 @@
+B YOU INTERNATIONAL WEBSITE
+WHAT WE NEED FROM YOU TO HAND OVER AND GO LIVE
+===============================================
+
+Please do the three parts below. Tick each line when it is done.
+NEVER send passwords in a message or email. Where an account is needed, you create it
+yourself and invite me to it (I explain how for each one). Passwords stay with you.
+
+
+PART 1: ACCOUNTS IN YOUR NAME
+-----------------------------
+Please create each account with a business email you control, turn on
+two-step login (2FA) on every one, and keep the passwords in a password manager.
+Then invite me so I can move the website across. After the move you can remove me.
+
+[ ] 1. GitHub (free)          where the website code is kept. Create a PRIVATE
+                              repository and add me as a collaborator.
+[ ] 2. MongoDB Atlas (free)   the database. Create a project, then invite me
+                              (Project Access > Invite).
+[ ] 3. Render (free)          runs the server part of the website. Invite me
+                              to your team.
+[ ] 4. Cloudflare (free)      shows the website to visitors and manages the domain.
+                              Add me as a member of your account.
+[ ] 5. Cloudinary (free)      stores the product photos. Invite me as a user.
+[ ] 6. Brevo (free)           sends the emails (inquiry alerts and password resets).
+                              Invite me as a user.
+[ ] 7. Google Cloud (free)    needed for "Sign in with Google". Create a project and
+                              add me as an Editor. It will also need the business
+                              name, logo and a privacy page link.
+[ ] 8. Your domain            the website address, bought with GoDaddy. Either:
+                              (a) give me access to change the DNS settings, or
+                              (b) change the domain's nameservers to Cloudflare as
+                              I will tell you. Tell me the exact domain name.
+
+Costs: everything above can run on free plans to start. Who pays if you later
+upgrade (for example to stop the server sleeping) is your decision. The domain
+renews yearly: please keep the payment card up to date.
+
+
+PART 2: BUSINESS DETAILS TO PUT ON THE WEBSITE
+----------------------------------------------
+[ ] Legal business name (exactly as registered).
+[ ] Business address to show on the website, and whether the street address
+    should be shown at all.
+[ ] Phone number to show.
+[ ] WhatsApp number that receives inquiries (with country code, digits only).
+[ ] Email address to show for the business (the site currently shows
+    info@byouinternational.com: please confirm it works).
+[ ] Email address or addresses that should get an ALERT when a new inquiry
+    arrives (up to 5).
+[ ] Logo file (PNG or SVG, ideally with a transparent background), and your
+    brand colours if they differ from the site.
+[ ] Final tagline and the short "About Us" text, if they have changed.
+[ ] Final product list: names, sizes, pack sizes (for example 24 x 250ml),
+    minimum cartons per order, SKU codes, and starting stock.
+[ ] Product photos: one clear photo per product, plus one per size if the
+    sizes look different.
+[ ] Decisions: do you want the newsletter switched on? Do you want
+    "Sign in with Google"? (Both are optional.)
+
+
+PART 3: YOUR APPROVAL BEFORE WE GO LIVE
+---------------------------------------
+[ ] Read the Privacy Policy, Terms and Conditions and Refund & Returns pages.
+    They were written in general terms and must be checked by you (ideally a
+    lawyer) so they match how you really work. Tell me what to change.
+[ ] Tell me the name and email for YOUR admin account. I will create it with
+    a strong password and you change it the first time you log in.
+[ ] Try the website on your phone: browse products, send a test inquiry and
+    confirm it reaches your WhatsApp and your alert email. Then tell me it is fine.
+[ ] Give me a go-live date and confirm the domain name is final.
+
+
+WHAT YOU GET FROM ME
+--------------------
+- The website running on your domain with HTTPS, under your own accounts.
+- A private copy of the code in your GitHub.
+- An admin account in your name, and a short guide for adding products, sizes,
+  photos and stock, and for handling inquiries.
+- Automatic daily backups of the database, and a note of what to check each month.
+- A list of every service and what it costs (all free at the start).
+
+
+AFTER HANDOVER (SO YOU KNOW)
+----------------------------
+- Check Admin > Inquiries and WhatsApp every day: inquiries are how customers reach you.
+- Add and change products, sizes, photos and stock yourself in Admin > Products.
+- Keep 2FA on, and renew the domain on time.

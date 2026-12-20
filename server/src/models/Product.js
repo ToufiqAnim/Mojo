@@ -15,6 +15,7 @@ const variantSchema = new mongoose.Schema(
   {
     label: { type: String, required: [true, 'Each size needs a label, e.g. 250ml'], trim: true, maxlength: [40, 'Size label cannot exceed 40 characters'] },
     sku: { type: String, uppercase: true, trim: true },
+    hsCode: { type: String, trim: true, maxlength: [20, 'HS code cannot exceed 20 characters'] }, // customs code, admin only
     packSize: { type: String, trim: true, maxlength: 100 }, // e.g. "24 x 250ml"
     minOrderCartons: { type: Number, default: 1, min: [1, 'Minimum order must be at least 1 carton'] },
     stock: { type: Number, default: 0, min: [0, 'Stock cannot be negative'] },
@@ -86,6 +87,8 @@ const productSchema = new mongoose.Schema(
     },
     preorderReleaseDate: Date,
     weight: Number, // grams
+    // Customs (HS) code. Like the SKU, it is for admins only and is never sent to buyers.
+    hsCode: { type: String, trim: true, maxlength: [20, 'HS code cannot exceed 20 characters'] },
     // Sizes of this product. When there are any, the buyer picks one, and `stock` / `isInStock` below are worked out from them.
     variants: { type: [variantSchema], default: [] },
     packSize: String, // e.g. "250ml x 24"

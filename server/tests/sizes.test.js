@@ -26,7 +26,13 @@ describe('cleaning the sizes an admin sends', () => {
   it('keeps only the known fields, trims, and upper-cases the SKU', () => {
     const { variants, error } = normaliseVariants([{ label: ' 250ml ', sku: ' frut-250 ', stock: '10', minOrderCartons: 2, price: 99, extra: 'x' }]);
     assert.equal(error, undefined);
-    assert.deepEqual(variants, [{ label: '250ml', sku: 'FRUT-250', packSize: undefined, minOrderCartons: 2, stock: 10, isActive: true }]);
+    assert.deepEqual(variants, [{ label: '250ml', sku: 'FRUT-250', hsCode: undefined, packSize: undefined, minOrderCartons: 2, stock: 10, isActive: true }]);
+  });
+
+  it('keeps the HS code of a size (trimmed) and refuses one that is too long', () => {
+    assert.equal(normaliseVariants([{ label: '250ml', hsCode: ' 2009.89.00 ' }]).variants[0].hsCode, '2009.89.00');
+    assert.equal(normaliseVariants([{ label: '250ml', hsCode: '' }]).variants[0].hsCode, undefined);
+    assert.match(normaliseVariants([{ label: '250ml', hsCode: '1'.repeat(21) }]).error, /HS code/);
   });
 
   it('keeps the id of an existing size so old inquiries still point at it', () => {

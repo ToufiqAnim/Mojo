@@ -15,7 +15,7 @@ const ADMIN_FILTERS = [...PUBLIC_FILTERS, 'isActive', 'stock', 'sku'];
 const SORTABLE = ['name', 'createdAt', 'averageRating', 'stock'];
 const ADMIN_SORTABLE = [...SORTABLE, 'price'];
 const SELECTABLE = [
-  'name', 'slug', 'description', 'shortDescription', 'sku', 'minOrderCartons', 'images', 'category', 'stock', 'isInStock', 'isPreorder',
+  'name', 'slug', 'description', 'shortDescription', 'minOrderCartons', 'images', 'category', 'stock', 'isInStock', 'isPreorder',
   'preorderMessage', 'preorderReleaseDate', 'packSize', 'tags',
   'isFeatured', 'averageRating', 'reviewCount', 'weight', 'variants',
 ];
@@ -23,12 +23,20 @@ const SELECTABLE = [
 // Fields an admin may never set directly through the API
 const PROTECTED_FIELDS = ['_id', 'slug', 'images', 'averageRating', 'reviewCount', 'createdAt', 'updatedAt', '__v'];
 // What buyers see: sizes that an admin switched off are not shown (the product's stock already leaves them out)
-const toPublic = (product) => {
+// SKU and HS code are for admins only: buyers never get them, not even by asking for the field
+const toPublic = (product, { isAdmin = false } = {}) => {
   const item = typeof product?.toJSON === 'function' ? product.toJSON() : { ...product };
   if (Array.isArray(item.variants)) item.variants = item.variants.filter((v) => v.isActive !== false);
+  if (!isAdmin) {
+    delete item.sku;
+    delete item.hsCode;
+    if (Array.isArray(item.variants)) {
+      item.variants = item.variants.map(({ sku, hsCode, ...rest }) => rest); // eslint-disable-line no-unused-vars
+    }
+  }
   return item;
 };
-const toPublicList = (products) => products.map(toPublic);
+const toPublicList = (products) => products.map((p) => toPublic(p));
 
 const stripProtected = (data) => {
   const clean = { ...data };
@@ -96,12 +104,12 @@ class ProductService {
     };
   }
 
-  async getProductBySlug(slug) {
+  async getProductBySlug(slug, { isAdmin = false } = {}) {
     const product = await Product.findOne({ slug, isActive: true })
       .select(HIDE_PRICES)
       .populate('category', 'name slug');
     if (!product) throw AppError.notFound('Product');
-    return toPublic(product);
+    return toPublic(product, { isAdmin });
   }
 
   async getProductById(id) {

@@ -1,9 +1,9 @@
 import { Mail } from "lucide-react";
 import { useSettingsStore } from "@/stores/settingsStore";
+import { FALLBACK_EMAIL } from "@/utils/siteInfo";
 
 // Top bar text from the client's HTML prototype
 const TOP_BAR_TEXT = "Canadian Import & Distribution";
-const FALLBACK_EMAIL = "info@byouinternational.com";
 
 const TopBar = () => {
   const settings = useSettingsStore((s) => s.settings);

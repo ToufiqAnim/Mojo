@@ -10,13 +10,13 @@ import { Save, ArrowLeft, Upload, X, Plus, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const emptyProduct = {
-  name: '', description: '', shortDescription: '', sku: '',
+  name: '', description: '', shortDescription: '', sku: '', hsCode: '',
   category: '', price: '', salePrice: '', isOnSale: false, minOrderCartons: '1',
   stock: '0', isInStock: true, isPreorder: false, preorderMessage: '',
   packSize: '', weight: '', tags: '', isActive: true, isFeatured: false,
 };
 
-const emptySize = () => ({ label: '', sku: '', packSize: '', minOrderCartons: '1', stock: '0', isActive: true });
+const emptySize = () => ({ label: '', sku: '', hsCode: '', packSize: '', minOrderCartons: '1', stock: '0', isActive: true });
 
 const ProductFormPage = () => {
   const { id } = useParams();
@@ -46,7 +46,7 @@ const ProductFormPage = () => {
           if (!p) return;
           setForm({
             name: p.name || '', description: p.description || '',
-            shortDescription: p.shortDescription || '', sku: p.sku || '',
+            shortDescription: p.shortDescription || '', sku: p.sku || '', hsCode: p.hsCode || '',
             category: p.category?._id || p.category || '',
             price: String(p.price || ''), salePrice: String(p.salePrice || ''),
             minOrderCartons: String(p.minOrderCartons || '1'),
@@ -59,7 +59,7 @@ const ProductFormPage = () => {
           setImages(p.images || []);
           setVariants(
             (p.variants || []).map((v) => ({
-              _id: v._id, label: v.label || '', sku: v.sku || '', packSize: v.packSize || '',
+              _id: v._id, label: v.label || '', sku: v.sku || '', hsCode: v.hsCode || '', packSize: v.packSize || '',
               minOrderCartons: String(v.minOrderCartons || '1'), stock: String(v.stock ?? '0'), isActive: v.isActive !== false,
             }))
           );
@@ -122,10 +122,12 @@ const ProductFormPage = () => {
         stock: parseInt(form.stock, 10),
         weight: form.weight ? parseFloat(form.weight) : undefined,
         tags: form.tags ? form.tags.split(',').map((t) => t.trim()).filter(Boolean) : [],
+        hsCode: form.hsCode.trim(),
         variants: variants.map((v) => ({
           ...(v._id ? { _id: v._id } : {}),
           label: v.label.trim(),
           sku: v.sku.trim(),
+          hsCode: v.hsCode.trim(),
           packSize: v.packSize.trim(),
           minOrderCartons: v.minOrderCartons ? parseInt(v.minOrderCartons, 10) : 1,
           stock: v.stock ? parseInt(v.stock, 10) : 0,
@@ -191,8 +193,9 @@ const ProductFormPage = () => {
         <div className="bg-white rounded-xl border border-mojo-gray-100 p-6 space-y-4">
           <h2 className="text-sm font-semibold text-mojo-gray-800 mb-2">Basic Information</h2>
           <Input id="pf-name" label="Product Name *" name="name" value={form.name} onChange={handleChange} />
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Input id="pf-sku" label="SKU" name="sku" value={form.sku} onChange={handleChange} />
+          <div className="grid sm:grid-cols-3 gap-4">
+            <Input id="pf-sku" label="SKU (admin only)" name="sku" value={form.sku} onChange={handleChange} />
+            <Input id="pf-hs" label="HS code (admin only)" name="hsCode" value={form.hsCode} onChange={handleChange} placeholder="2202.10.00" maxLength={20} />
             <div>
               <label className="block text-sm font-medium text-mojo-gray-700 mb-1.5">Category *</label>
               <select name="category" value={form.category} onChange={handleChange} className="w-full px-4 py-2.5 rounded-lg border border-mojo-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-mojo-red/30">
@@ -214,8 +217,8 @@ const ProductFormPage = () => {
           <p className="text-xs text-mojo-gray-400">Prices are optional and never shown to buyers — they are agreed on WhatsApp.</p>
           <div className="grid sm:grid-cols-4 gap-4">
             <Input id="pf-min" label="Min. cartons" type="number" min="1" name="minOrderCartons" value={form.minOrderCartons} onChange={handleChange} disabled={hasSizes} />
-            <Input id="pf-price" label="Internal price (£)" type="number" step="0.01" name="price" value={form.price} onChange={handleChange} />
-            <Input id="pf-sale" label="Internal sale price (£)" type="number" step="0.01" name="salePrice" value={form.salePrice} onChange={handleChange} />
+            <Input id="pf-price" label="Internal price ($)" type="number" step="0.01" name="price" value={form.price} onChange={handleChange} />
+            <Input id="pf-sale" label="Internal sale price ($)" type="number" step="0.01" name="salePrice" value={form.salePrice} onChange={handleChange} />
             <Input id="pf-stock" label="Stock (cartons)" type="number" name="stock" value={form.stock} onChange={handleChange} disabled={hasSizes} />
           </div>
           {hasSizes && (
@@ -272,9 +275,10 @@ const ProductFormPage = () => {
 
           {variants.map((v, i) => (
             <div key={v._id || i} className="rounded-lg border border-mojo-gray-200 p-4 space-y-3">
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <Input id={`pf-v-label-${i}`} label="Size *" value={v.label} onChange={(e) => updateVariant(i, { label: e.target.value })} placeholder="250ml" maxLength={40} />
                 <Input id={`pf-v-sku-${i}`} label="SKU" value={v.sku} onChange={(e) => updateVariant(i, { sku: e.target.value })} placeholder="FRUT-MNG-250" />
+                <Input id={`pf-v-hs-${i}`} label="HS code" value={v.hsCode} onChange={(e) => updateVariant(i, { hsCode: e.target.value })} placeholder="2009.89.00" maxLength={20} />
                 <Input id={`pf-v-pack-${i}`} label="Pack" value={v.packSize} onChange={(e) => updateVariant(i, { packSize: e.target.value })} placeholder="24 x 250ml" />
                 <Input id={`pf-v-min-${i}`} label="Min. cartons" type="number" min="1" value={v.minOrderCartons} onChange={(e) => updateVariant(i, { minOrderCartons: e.target.value })} />
                 <Input id={`pf-v-stock-${i}`} label="Stock (cartons)" type="number" min="0" value={v.stock} onChange={(e) => updateVariant(i, { stock: e.target.value })} />

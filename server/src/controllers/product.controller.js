@@ -7,7 +7,10 @@ exports.getProducts = asyncHandler(async (req, res) => {
 });
 
 exports.getProductBySlug = asyncHandler(async (req, res) => {
-  const product = await productService.getProductBySlug(req.params.slug);
+  // Admins also get the SKU and HS code, so this answer differs by who asks: never let a shared cache reuse it
+  const isAdmin = req.user?.role === 'admin';
+  res.set({ 'Cache-Control': 'private, no-cache', Vary: 'Cookie, Authorization' });
+  const product = await productService.getProductBySlug(req.params.slug, { isAdmin });
   res.json({ success: true, data: { product } });
 });
 

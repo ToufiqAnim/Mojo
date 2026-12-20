@@ -40,9 +40,13 @@ const normaliseVariants = (input) => {
     if (!Number.isInteger(stock) || stock < 0) return { variants: [], error: `Stock for "${label}" must be a whole number, 0 or more` };
     if (!Number.isInteger(min) || min < 1) return { variants: [], error: `Minimum order for "${label}" must be a whole number, 1 or more` };
 
+    const hsCode = text(raw?.hsCode);
+    if (hsCode.length > 20) return { variants: [], error: `The HS code for "${label}" cannot be longer than 20 characters` };
+
     const variant = {
       label,
       sku: sku || undefined,
+      hsCode: hsCode || undefined,
       packSize: text(raw?.packSize) || undefined,
       minOrderCartons: min,
       stock,

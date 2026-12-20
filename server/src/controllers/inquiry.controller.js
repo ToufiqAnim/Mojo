@@ -73,9 +73,13 @@ exports.createInquiry = asyncHandler(async (req, res) => {
   // Tell the shop owner by email. Fire-and-forget: a mail problem must never fail the buyer's inquiry.
   notifyNewInquiry(inquiry).catch((err) => console.error('Inquiry alert failed:', err.message));
 
+  // The SKU is saved on the inquiry for the shop owner, but buyers never see SKUs
+  const forBuyer = inquiry.toJSON();
+  forBuyer.items = forBuyer.items.map(({ sku, ...line }) => line); // eslint-disable-line no-unused-vars
+
   res.status(201).json({
     success: true,
-    data: { inquiry },
+    data: { inquiry: forBuyer },
     message: 'Inquiry saved',
   });
 });
@@ -243,7 +247,7 @@ exports.getMyInquiries = asyncHandler(async (req, res) => {
       .sort('-createdAt')
       .skip((page - 1) * limit)
       .limit(limit)
-      .select('-adminNotes -user -stockTaken -stockTakenAt -__v'),
+      .select('-adminNotes -user -stockTaken -stockTakenAt -items.sku -__v'),
     Inquiry.countDocuments(filter),
   ]);
 

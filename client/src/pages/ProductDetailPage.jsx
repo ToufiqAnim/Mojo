@@ -100,7 +100,10 @@ const ProductDetailPage = () => {
   const minCartons = (variant ? variant.minOrderCartons : product.minOrderCartons) || 1;
   const maxCartons = product.isPreorder ? 100000 : (variant ? variant.stock : product.stock) ?? 0;
   const packSize = variant?.packSize || product.packSize;
-  const sku = variant?.sku || product.sku;
+  // SKU and HS code are for admins only (the server sends them only to admins; this keeps the page honest too)
+  const isAdmin = user?.role === 'admin';
+  const sku = isAdmin ? variant?.sku || product.sku : null;
+  const hsCode = isAdmin ? variant?.hsCode || product.hsCode : null;
 
   const chooseVariant = (v) => {
     setVariantId(v._id);
@@ -231,7 +234,8 @@ const ProductDetailPage = () => {
 
                 <dl className="mt-3 divide-y divide-mojo-gray-100 rounded-xl border border-mojo-gray-100 bg-mojo-gray-50 px-4 text-sm">
                   {[
-                    sku && ['SKU', sku],
+                    sku && ['SKU (admin only)', sku],
+                    hsCode && ['HS code (admin only)', hsCode],
                     packSize && ['Packaging', packSize],
                     ['Minimum order', `${minCartons} carton${minCartons === 1 ? '' : 's'}`],
                     [
@@ -280,8 +284,11 @@ const ProductDetailPage = () => {
               ) : (
                 <Badge variant="red">Out of Stock</Badge>
               )}
-              {product.sku && (
+              {isAdmin && product.sku && (
                 <Badge variant="outline">SKU: {product.sku}</Badge>
+              )}
+              {isAdmin && product.hsCode && (
+                <Badge variant="outline">HS code: {product.hsCode}</Badge>
               )}
             </div>
             )}

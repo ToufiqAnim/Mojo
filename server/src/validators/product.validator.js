@@ -29,6 +29,7 @@ const createProductValidator = [
   body('tags').optional().isArray(),
   body('isFeatured').optional().isBoolean(),
   body('variants').optional().isArray({ max: 20 }).withMessage('Sizes must be a list of at most 20'),
+  body('hsCode').optional({ values: 'null' }).trim().isLength({ max: 20 }).withMessage('HS code cannot exceed 20 characters'),
   body('isActive').optional().isBoolean(),
 ];
 
@@ -50,6 +51,7 @@ const updateProductValidator = [
   body('tags').optional().isArray(),
   body('isFeatured').optional().isBoolean(),
   body('variants').optional().isArray({ max: 20 }).withMessage('Sizes must be a list of at most 20'),
+  body('hsCode').optional({ values: 'null' }).trim().isLength({ max: 20 }).withMessage('HS code cannot exceed 20 characters'),
   body('isActive').optional().isBoolean(),
 ];
 

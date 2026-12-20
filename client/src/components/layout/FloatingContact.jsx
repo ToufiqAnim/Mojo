@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { MessageCircle, Phone } from 'lucide-react';
+import { Mail, MessageCircle, Phone } from 'lucide-react';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { buildWhatsAppUrl } from '@/utils/whatsapp';
+import { FALLBACK_EMAIL } from '@/utils/siteInfo';
 import { cn } from '@/utils/cn';
 
 const Label = ({ children }) => (
@@ -16,8 +17,8 @@ const Label = ({ children }) => (
 );
 
 /**
- * Always-visible contact buttons (WhatsApp + call) for every public page.
- * Numbers come from Admin → Settings; a button is hidden if its number is not set.
+ * Always-visible contact buttons (email, call and WhatsApp) for every public page.
+ * Numbers and the email come from Admin → Settings; the call and WhatsApp buttons are hidden if their number is not set.
  */
 const FloatingContact = () => {
   const settings = useSettingsStore((s) => s.settings);
@@ -49,7 +50,7 @@ const FloatingContact = () => {
 
   const whatsapp = settings?.whatsappNumber;
   const phone = settings?.contactPhone;
-  if (!whatsapp && !phone) return null;
+  const email = settings?.contactEmail || FALLBACK_EMAIL;
 
   // On product pages (phones/tablets) the sticky "Inquire" bar sits at the bottom, so sit above it
   const abovePageBar = pathname.startsWith('/product/');
@@ -67,6 +68,14 @@ const FloatingContact = () => {
         abovePageBar ? 'bottom-28 lg:bottom-6' : 'bottom-4 sm:bottom-6'
       )}
     >
+      <a
+        href={`mailto:${email}?subject=${encodeURIComponent('Inquiry from the website')}`}
+        aria-label={`Email us at ${email}`}
+        className={cn(buttonBase, 'h-12 w-12 bg-mojo-red')}
+      >
+        <Mail className="h-5 w-5" />
+        <Label>Email us</Label>
+      </a>
       {phone && (
         <a
           href={`tel:${phone.replace(/[^\d+]/g, '')}`}
@@ -83,9 +92,9 @@ const FloatingContact = () => {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with us on WhatsApp"
-          className={cn(buttonBase, 'h-14 w-14 bg-[#25D366]')}
+          className={cn(buttonBase, 'h-12 w-12 bg-[#25D366]')}
         >
-          <MessageCircle className="h-7 w-7" />
+          <MessageCircle className="h-6 w-6" />
           <Label>Chat on WhatsApp</Label>
         </a>
       )}

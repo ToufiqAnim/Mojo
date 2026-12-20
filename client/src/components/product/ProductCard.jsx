@@ -68,7 +68,20 @@ const ProductCard = ({ product }) => {
         <div className="mt-auto pt-2">
           {outOfStock ? (
             <span className="block text-center text-xs font-semibold text-mojo-gray-500 py-2">Out of stock</span>
-          ) : hasSizes ? null /* the buyer picks a size on the product page, so no button here */ : !isAdmin ? (
+          ) : hasSizes ? (
+            // Looks like the other cards' button, but the buyer must pick a size first, so it opens the product page
+            !isAdmin && (
+              <Link
+                to={`/product/${product.slug}`}
+                className="w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2.5 rounded-xl bg-mojo-red text-white text-sm font-semibold hover:bg-mojo-red-dark transition-all duration-200 shadow-md shadow-mojo-red/25 active:scale-95"
+                aria-label={`Choose a size of ${product.name} and add it to your inquiry list`}
+              >
+                <ClipboardPlus className="w-4 h-4 shrink-0" />
+                <span className="whitespace-nowrap sm:hidden">Inquire</span>
+                <span className="hidden whitespace-nowrap sm:inline">Add to inquiry</span>
+              </Link>
+            )
+          ) : !isAdmin ? (
             inList ? (
               <Link
                 to="/inquiry"
