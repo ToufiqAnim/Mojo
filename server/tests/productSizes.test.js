@@ -64,7 +64,7 @@ describe('products with sizes', () => {
   it('refuses a size SKU that another product already uses, and two sizes with the same label', async () => {
     const dup = await admin.post('/products', { name: 'Other', category: String(data.category._id), variants: [{ label: 'x', sku: 'T-COLA' }] });
     assert.equal(dup.status, 400);
-    assert.match(dup.body.message, /already used/);
+    assert.match(dup.body.error.message, /already used/);
     const twice = await admin.post('/products', { name: 'Twice', category: String(data.category._id), variants: [{ label: 'x' }, { label: 'X' }] });
     assert.equal(twice.status, 400);
   });
