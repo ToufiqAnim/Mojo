@@ -219,6 +219,34 @@ class ProductService {
     return product;
   }
 
+  /**
+   * Remove one photo from a product. It is removed from the product first, so the shop is right even if
+   * Cloudinary fails (or the file was already deleted there by hand); Cloudinary clean-up is best effort.
+   */
+  async deleteProductImage(id, imageId) {
+    const product = await Product.findById(id);
+    if (!product) throw AppError.notFound('Product');
+
+    const image = product.images.id(imageId);
+    if (!image) throw AppError.notFound('Image');
+
+    const wasPrimary = image.isPrimary;
+    const publicId = image.publicId;
+    image.deleteOne();
+    // The main photo went: the next one takes its place
+    if (wasPrimary && product.images.length > 0 && !product.images.some((img) => img.isPrimary)) {
+      product.images[0].isPrimary = true;
+    }
+    await product.save();
+
+    if (publicId) {
+      cloudinary.uploader
+        .destroy(publicId)
+        .catch((err) => console.error('Cloudinary cleanup failed:', err.message));
+    }
+    return product;
+  }
+
   // Admin: get all products including inactive
   async getAllProductsAdmin(queryStr) {
     const countQuery = Product.find();

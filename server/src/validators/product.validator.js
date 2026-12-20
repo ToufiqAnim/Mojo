@@ -53,7 +53,13 @@ const updateProductValidator = [
   body('isActive').optional().isBoolean(),
 ];
 
+const deleteImageValidator = [
+  param('id').isMongoId().withMessage('Invalid product ID'),
+  param('imageId').isMongoId().withMessage('Invalid image ID'),
+];
+
 module.exports = {
   createProductValidator,
   updateProductValidator,
+  deleteImageValidator,
 };

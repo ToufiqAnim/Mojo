@@ -31,6 +31,8 @@ const ProductFormPage = () => {
   // Sizes of this product (e.g. 250ml, 1000ml). Empty = a single-size product.
   const [variants, setVariants] = useState([]);
   const [imageFiles, setImageFiles] = useState([]);
+  // Photos already saved on the product that the admin took off the page: deleted from the server when the form is saved
+  const [removedImageIds, setRemovedImageIds] = useState([]);
 
   useEffect(() => {
     categoryApi.getAll()
@@ -89,6 +91,8 @@ const ProductFormPage = () => {
   };
 
   const removeImage = (index) => {
+    const removed = images[index];
+    if (removed?._id && !removed.isNew) setRemovedImageIds((prev) => [...prev, removed._id]);
     setImages((prev) => prev.filter((_, i) => i !== index));
     // Also remove from files if it's a new upload
     const newOnlyIdx = images.slice(0, index + 1).filter((img) => img.isNew).length - 1;
@@ -139,6 +143,19 @@ const ProductFormPage = () => {
         savedProduct = res.data?.product;
         toast.success('Product created');
       }
+
+      // Delete the photos that were removed from the page (the product itself is already saved)
+      let failedRemovals = 0;
+      if (isEditing) {
+        for (const imageId of removedImageIds) {
+          try {
+            await productApi.deleteImage(id, imageId);
+          } catch {
+            failedRemovals += 1;
+          }
+        }
+      }
+      if (failedRemovals > 0) toast.error(`${failedRemovals} photo(s) could not be deleted. Open the product again and retry.`);
 
       // Upload new images if any
       if (imageFiles.length > 0 && savedProduct?._id) {

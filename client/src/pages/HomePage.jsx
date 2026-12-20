@@ -96,7 +96,7 @@ const HomePage = () => {
         /* =========================
            VIDEO HERO
         ========================= */
-        <section className="relative overflow-hidden bg-[#050505] min-h-[560px] sm:min-h-[820px] lg:min-h-screen flex items-center">
+        <section className="relative overflow-hidden bg-[#050505] min-h-140 sm:min-h-205 lg:min-h-screen flex items-center">
           <div className="absolute inset-0 overflow-hidden">
             <video
               key={heroVideo.isPhone ? "phone" : "desktop"}
@@ -356,7 +356,7 @@ const HomePage = () => {
       )}
 
       {/* Product strip: the three cans fanned out, with the heading above */}
-      <section className="bg-gradient-to-b from-[#050505] to-[#0a0a0a] overflow-x-clip overflow-y-visible py-8 sm:py-10 relative isolate">
+      <section className="bg-linear-to-b from-[#050505] to-[#0a0a0a] overflow-x-clip overflow-y-visible py-8 sm:py-10 relative isolate">
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-8 sm:mb-10">
             <h2 className="text-2xl sm:text-3xl font-display font-bold text-white">

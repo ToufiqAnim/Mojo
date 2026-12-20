@@ -14,6 +14,7 @@ export const productApi = {
   create: (data) => api.post('/products', data),
   update: (id, data) => api.put(`/products/${id}`, data),
   delete: (id) => api.delete(`/products/${id}`),
+  deleteImage: (id, imageId) => api.delete(`/products/${id}/images/${imageId}`),
   uploadImages: (id, formData) =>
     api.post(`/products/${id}/images`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },

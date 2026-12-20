@@ -66,6 +66,11 @@ exports.uploadImages = asyncHandler(async (req, res) => {
   });
 });
 
+exports.deleteImage = asyncHandler(async (req, res) => {
+  const product = await productService.deleteProductImage(req.params.id, req.params.imageId);
+  res.json({ success: true, data: { product }, message: 'Image deleted' });
+});
+
 // Admin
 exports.getAllProductsAdmin = asyncHandler(async (req, res) => {
   const result = await productService.getAllProductsAdmin(req.query);

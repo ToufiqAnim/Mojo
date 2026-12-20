@@ -7,6 +7,7 @@ const upload = require('../middleware/upload');
 const {
   createProductValidator,
   updateProductValidator,
+  deleteImageValidator,
 } = require('../validators/product.validator');
 
 // Public routes
@@ -48,6 +49,15 @@ router.post(
   admin,
   upload.array('images', 5),
   productController.uploadImages
+);
+
+router.delete(
+  '/:id/images/:imageId',
+  protect,
+  admin,
+  deleteImageValidator,
+  validate,
+  productController.deleteImage
 );
 
 module.exports = router;
