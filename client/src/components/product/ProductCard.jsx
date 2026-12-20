@@ -8,6 +8,9 @@ const ProductCard = ({ product }) => {
   const addItem = useInquiryStore((s) => s.addItem);
   const inList = useInquiryStore((s) => s.items.some((i) => i.product._id === product._id));
   const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
+  // A product with several sizes is one card; the buyer picks the size on the product page (its stock is the total of the sizes)
+  const sizes = product.variants || [];
+  const hasSizes = sizes.length > 0;
   const outOfStock = !product.isPreorder && !(product.stock > 0);
   const minCartons = product.minOrderCartons || 1;
 
@@ -57,13 +60,15 @@ const ProductCard = ({ product }) => {
 
         {/* What a bulk buyer checks first: how it is packed and the smallest order */}
         <p className="text-xs text-mojo-gray-500">
-          {[product.packSize, `Min. ${minCartons} carton${minCartons === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}
+          {hasSizes
+            ? `Sizes: ${sizes.map((v) => v.label).join(' · ')}`
+            : [product.packSize, `Min. ${minCartons} carton${minCartons === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}
         </p>
 
         <div className="mt-auto pt-2">
           {outOfStock ? (
             <span className="block text-center text-xs font-semibold text-mojo-gray-500 py-2">Out of stock</span>
-          ) : !isAdmin ? (
+          ) : hasSizes ? null /* the buyer picks a size on the product page, so no button here */ : !isAdmin ? (
             inList ? (
               <Link
                 to="/inquiry"

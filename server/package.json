@@ -13,7 +13,8 @@
     "check:env": "node scripts/checkEnv.js",
     "email:test": "node scripts/testEmail.js",
     "backup": "node scripts/backup.js",
-    "restore": "node scripts/backup.js restore"
+    "restore": "node scripts/backup.js restore",
+    "merge-sizes": "node scripts/mergeSizes.js"
   },
   "keywords": [
     "mojo",

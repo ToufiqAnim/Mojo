@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Trash2, MessageCircle, ClipboardList, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useInquiryStore } from '@/stores/inquiryStore';
+import { useInquiryStore, lineKey } from '@/stores/inquiryStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useAuthStore } from '@/stores/authStore';
 import { submitInquiry } from '@/utils/whatsapp';
@@ -122,7 +122,7 @@ const InquiryPage = () => {
           {/* Items */}
           <div className="lg:col-span-3 space-y-3 min-w-0">
             {items.map(({ product, cartons }) => (
-              <div key={product._id} className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-3 p-4 bg-white rounded-xl border border-mojo-gray-100">
+              <div key={lineKey(product)} className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-3 p-4 bg-white rounded-xl border border-mojo-gray-100">
                 <div className="w-16 h-16 rounded-lg bg-mojo-gray-50 overflow-hidden shrink-0">
                   <img
                     src={product.image || PRODUCT_PLACEHOLDER}
@@ -134,6 +134,7 @@ const InquiryPage = () => {
                   <Link to={`/product/${product.slug}`} className="font-medium text-mojo-gray-800 hover:text-mojo-red line-clamp-2">
                     {product.name}
                   </Link>
+                  {product.variantLabel && <p className="text-sm font-semibold text-mojo-gray-700">{product.variantLabel}</p>}
                   {product.packSize && <p className="text-xs text-mojo-gray-400">{product.packSize}</p>}
                   {product.minOrderCartons > 1 && (
                     <p className="text-xs text-mojo-gray-400">Min. {product.minOrderCartons} cartons</p>
@@ -147,12 +148,12 @@ const InquiryPage = () => {
                   quantity={cartons}
                   min={product.minOrderCartons || 1}
                   max={product.maxCartons || 100000}
-                  onChange={(q) => updateCartons(product._id, q)}
+                  onChange={(q) => updateCartons(lineKey(product), q)}
                 />
                 <button
-                  onClick={() => removeItem(product._id)}
+                  onClick={() => removeItem(lineKey(product))}
                   className="p-2 text-mojo-gray-400 hover:text-red-600"
-                  aria-label={`Remove ${product.name}`}
+                  aria-label={`Remove ${product.name}${product.variantLabel ? `, ${product.variantLabel}` : ''}`}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

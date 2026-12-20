@@ -10,6 +10,19 @@ const productImageSchema = new mongoose.Schema(
   { _id: true }
 );
 
+// One size / packaging of a product (e.g. 250ml and 1000ml of the same drink). Each has its own SKU, pack, minimum order and stock.
+const variantSchema = new mongoose.Schema(
+  {
+    label: { type: String, required: [true, 'Each size needs a label, e.g. 250ml'], trim: true, maxlength: [40, 'Size label cannot exceed 40 characters'] },
+    sku: { type: String, uppercase: true, trim: true },
+    packSize: { type: String, trim: true, maxlength: 100 }, // e.g. "24 x 250ml"
+    minOrderCartons: { type: Number, default: 1, min: [1, 'Minimum order must be at least 1 carton'] },
+    stock: { type: Number, default: 0, min: [0, 'Stock cannot be negative'] },
+    isActive: { type: Boolean, default: true },
+  },
+  { _id: true }
+);
+
 const productSchema = new mongoose.Schema(
   {
     name: {
@@ -73,6 +86,8 @@ const productSchema = new mongoose.Schema(
     },
     preorderReleaseDate: Date,
     weight: Number, // grams
+    // Sizes of this product. When there are any, the buyer picks one, and `stock` / `isInStock` below are worked out from them.
+    variants: { type: [variantSchema], default: [] },
     packSize: String, // e.g. "250ml x 24"
     tags: [{ type: String, trim: true, lowercase: true }],
     isActive: { type: Boolean, default: true },
@@ -116,7 +131,11 @@ productSchema.virtual('primaryImage').get(function () {
 
 // ─── Pre-save: auto-manage stock status ──────────────────────
 productSchema.pre('save', function () {
-  if (this.isModified('stock') || this.isModified('isPreorder')) {
+  // With sizes, the product's stock is the total of the active sizes
+  if (this.variants?.length && this.isModified('variants')) {
+    this.stock = this.variants.filter((v) => v.isActive !== false).reduce((sum, v) => sum + (v.stock || 0), 0);
+  }
+  if (this.isModified('stock') || this.isModified('isPreorder') || this.isModified('variants')) {
     this.isInStock = this.stock > 0 || this.isPreorder;
   }
 });

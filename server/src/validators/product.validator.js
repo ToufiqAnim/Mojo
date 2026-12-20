@@ -28,6 +28,7 @@ const createProductValidator = [
   body('weight').optional().isFloat({ min: 0 }),
   body('tags').optional().isArray(),
   body('isFeatured').optional().isBoolean(),
+  body('variants').optional().isArray({ max: 20 }).withMessage('Sizes must be a list of at most 20'),
   body('isActive').optional().isBoolean(),
 ];
 
@@ -48,6 +49,7 @@ const updateProductValidator = [
   body('weight').optional().isFloat({ min: 0 }),
   body('tags').optional().isArray(),
   body('isFeatured').optional().isBoolean(),
+  body('variants').optional().isArray({ max: 20 }).withMessage('Sizes must be a list of at most 20'),
   body('isActive').optional().isBoolean(),
 ];
 

@@ -3,6 +3,9 @@ const mongoose = require('mongoose');
 const inquiryItemSchema = new mongoose.Schema(
   {
     product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+    // The chosen size, for products that have sizes (`name` already includes it, e.g. "Frutika Mango – 250ml")
+    variant: { type: mongoose.Schema.Types.ObjectId },
+    variantLabel: String,
     name: { type: String, required: true },
     sku: String,
     packSize: String,
@@ -41,7 +44,7 @@ const inquirySchema = new mongoose.Schema(
     stockTaken: {
       type: [
         new mongoose.Schema(
-          { product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' }, name: String, cartons: { type: Number, min: 0 } },
+          { product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' }, variant: { type: mongoose.Schema.Types.ObjectId }, name: String, cartons: { type: Number, min: 0 } },
           { _id: false }
         ),
       ],

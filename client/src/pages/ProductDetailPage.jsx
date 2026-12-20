@@ -36,6 +36,8 @@ const ProductDetailPage = () => {
   const [error, setError] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
+  // The chosen size, for products that have sizes
+  const [variantId, setVariantId] = useState(null);
 
   useEffect(() => {
     if (!settings) fetchSettings();
@@ -64,7 +66,11 @@ const ProductDetailPage = () => {
         const res = await productApi.getBySlug(slug);
         setProduct(res.data.product);
         setSelectedImage(0);
-        setQuantity(res.data.product.minOrderCartons || 1);
+        // Start on the first size that is in stock; the quantity starts at that size's minimum
+        const sizes = res.data.product.variants || [];
+        const first = sizes.find((v) => v.stock > 0) || sizes[0];
+        setVariantId(first?._id || null);
+        setQuantity(first?.minOrderCartons || res.data.product.minOrderCartons || 1);
 
         if (res.data.product._id) {
           const relRes = await productApi.getRelated(res.data.product._id);
@@ -88,8 +94,18 @@ const ProductDetailPage = () => {
     ? product.images
     : [{ url: PRODUCT_PLACEHOLDER }];
 
-  const minCartons = product.minOrderCartons || 1;
-  const maxCartons = product.isPreorder ? 100000 : product.stock ?? 0;
+  // With sizes, stock, minimum, pack and SKU come from the chosen size
+  const variants = product.variants || [];
+  const variant = variants.find((v) => v._id === variantId) || variants[0] || null;
+  const minCartons = (variant ? variant.minOrderCartons : product.minOrderCartons) || 1;
+  const maxCartons = product.isPreorder ? 100000 : (variant ? variant.stock : product.stock) ?? 0;
+  const packSize = variant?.packSize || product.packSize;
+  const sku = variant?.sku || product.sku;
+
+  const chooseVariant = (v) => {
+    setVariantId(v._id);
+    setQuantity(v.minOrderCartons || 1);
+  };
   const canInquire = user?.role !== 'admin';
   const unavailable = maxCartons < minCartons;
 
@@ -97,14 +113,14 @@ const ProductDetailPage = () => {
   // guests are taken to the inquiry list to give their contact details first.
   const handleInquire = async () => {
     if (!user) {
-      addItem(product, quantity);
+      addItem(product, quantity, variant);
       navigate('/inquiry');
       return;
     }
     setSending(true);
     try {
       await submitInquiry({
-        items: [{ product: { _id: product._id }, cartons: quantity, name: product.name }],
+        items: [{ product: { _id: product._id, variantId: variant?._id }, cartons: quantity, name: product.name }],
         buyer: { name: user.name, phone: user.phone, email: user.email },
         whatsappNumber: settings?.whatsappNumber,
         siteName: settings?.siteName,
@@ -183,10 +199,61 @@ const ProductDetailPage = () => {
               Sold in bulk cartons — request a quote and we'll agree a price with you on WhatsApp.
             </p>
 
-            {product.packSize && (
+            {/* Sizes: pick one, and its own SKU, pack, minimum and stock show below */}
+            {variant && (
+              <div>
+                <p className="mb-2 text-sm font-semibold text-mojo-gray-800">Choose a size</p>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Choose a size">
+                  {variants.map((v) => {
+                    const selected = v._id === variant._id;
+                    const out = !product.isPreorder && !(v.stock > 0);
+                    return (
+                      <button
+                        key={v._id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => chooseVariant(v)}
+                        className={`rounded-xl border px-3.5 py-3 text-left transition-colors ${
+                          selected
+                            ? 'border-mojo-gray-900 bg-mojo-gray-900 text-white'
+                            : 'border-mojo-gray-200 bg-white text-mojo-gray-800 hover:border-mojo-gray-400'
+                        }`}
+                      >
+                        <span className={`block text-sm font-bold ${out && !selected ? 'text-mojo-gray-400' : ''}`}>{v.label}</span>
+                        <span className={`mt-0.5 block text-xs ${selected ? 'text-white/70' : 'text-mojo-gray-400'}`}>
+                          {[v.packSize, `MOQ ${v.minOrderCartons || 1} ctn`, out ? 'Out of stock' : null].filter(Boolean).join(' · ')}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <dl className="mt-3 divide-y divide-mojo-gray-100 rounded-xl border border-mojo-gray-100 bg-mojo-gray-50 px-4 text-sm">
+                  {[
+                    sku && ['SKU', sku],
+                    packSize && ['Packaging', packSize],
+                    ['Minimum order', `${minCartons} carton${minCartons === 1 ? '' : 's'}`],
+                    [
+                      'Availability',
+                      product.isPreorder ? 'Pre-order' : maxCartons > 0 ? `In stock (${maxCartons} carton${maxCartons === 1 ? '' : 's'})` : 'Out of stock',
+                    ],
+                  ]
+                    .filter(Boolean)
+                    .map(([label, value]) => (
+                      <div key={label} className="flex items-center justify-between gap-4 py-2">
+                        <dt className="text-mojo-gray-500">{label}</dt>
+                        <dd className="text-right font-medium text-mojo-gray-900">{value}</dd>
+                      </div>
+                    ))}
+                </dl>
+              </div>
+            )}
+
+            {!variant && packSize && (
               <div className="flex items-center gap-2 text-sm text-mojo-gray-600">
                 <Package className="w-4 h-4" />
-                Pack Size: <span className="font-medium">{product.packSize}</span>
+                Pack Size: <span className="font-medium">{packSize}</span>
               </div>
             )}
 
@@ -204,6 +271,7 @@ const ProductDetailPage = () => {
               </div>
             )}
 
+            {!variant && (
             <div className="flex items-center gap-2">
               {product.isInStock || product.isPreorder ? (
                 <Badge variant="green">
@@ -216,6 +284,7 @@ const ProductDetailPage = () => {
                 <Badge variant="outline">SKU: {product.sku}</Badge>
               )}
             </div>
+            )}
 
             {/* Quantity (cartons) + Inquiry */}
             <div ref={setActionsEl} className="space-y-3 pt-4 border-t border-mojo-gray-100">
@@ -243,7 +312,7 @@ const ProductDetailPage = () => {
                 <MessageCircle className="w-5 h-5" />
                 Inquire on WhatsApp
               </Button>
-              <Button fullWidth variant="outline" onClick={() => addItem(product, quantity)}>
+              <Button fullWidth variant="outline" onClick={() => addItem(product, quantity, variant)}>
                 <ClipboardPlus className="w-5 h-5" />
                 Add to inquiry list
               </Button>

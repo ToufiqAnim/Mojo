@@ -6,7 +6,7 @@ import Button from '@/components/common/Button';
 import Input from '@/components/common/Input';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import SEO from '@/components/common/SEO';
-import { Save, ArrowLeft, Upload, X } from 'lucide-react';
+import { Save, ArrowLeft, Upload, X, Plus, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const emptyProduct = {
@@ -15,6 +15,8 @@ const emptyProduct = {
   stock: '0', isInStock: true, isPreorder: false, preorderMessage: '',
   packSize: '', weight: '', tags: '', isActive: true, isFeatured: false,
 };
+
+const emptySize = () => ({ label: '', sku: '', packSize: '', minOrderCartons: '1', stock: '0', isActive: true });
 
 const ProductFormPage = () => {
   const { id } = useParams();
@@ -26,6 +28,8 @@ const ProductFormPage = () => {
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
   const [images, setImages] = useState([]);
+  // Sizes of this product (e.g. 250ml, 1000ml). Empty = a single-size product.
+  const [variants, setVariants] = useState([]);
   const [imageFiles, setImageFiles] = useState([]);
 
   useEffect(() => {
@@ -51,6 +55,12 @@ const ProductFormPage = () => {
             isActive: p.isActive !== false, isFeatured: !!p.isFeatured,
           });
           setImages(p.images || []);
+          setVariants(
+            (p.variants || []).map((v) => ({
+              _id: v._id, label: v.label || '', sku: v.sku || '', packSize: v.packSize || '',
+              minOrderCartons: String(v.minOrderCartons || '1'), stock: String(v.stock ?? '0'), isActive: v.isActive !== false,
+            }))
+          );
         })
         .catch(() => toast.error('Product not found'))
         .finally(() => setLoading(false));
@@ -61,6 +71,11 @@ const ProductFormPage = () => {
     const { name, value, type, checked } = e.target;
     setForm({ ...form, [name]: type === 'checkbox' ? checked : value });
   };
+
+  const updateVariant = (index, patch) =>
+    setVariants((prev) => prev.map((v, i) => (i === index ? { ...v, ...patch } : v)));
+  const removeVariant = (index) => setVariants((prev) => prev.filter((_, i) => i !== index));
+  const hasSizes = variants.length > 0;
 
   const handleImageUpload = (e) => {
     const files = Array.from(e.target.files || []);
@@ -88,6 +103,10 @@ const ProductFormPage = () => {
       toast.error('Name and category are required');
       return;
     }
+    if (variants.some((v) => !v.label.trim())) {
+      toast.error('Every size needs a label, for example 250ml');
+      return;
+    }
 
     setSaving(true);
     try {
@@ -99,6 +118,15 @@ const ProductFormPage = () => {
         stock: parseInt(form.stock, 10),
         weight: form.weight ? parseFloat(form.weight) : undefined,
         tags: form.tags ? form.tags.split(',').map((t) => t.trim()).filter(Boolean) : [],
+        variants: variants.map((v) => ({
+          ...(v._id ? { _id: v._id } : {}),
+          label: v.label.trim(),
+          sku: v.sku.trim(),
+          packSize: v.packSize.trim(),
+          minOrderCartons: v.minOrderCartons ? parseInt(v.minOrderCartons, 10) : 1,
+          stock: v.stock ? parseInt(v.stock, 10) : 0,
+          isActive: v.isActive,
+        })),
       };
 
       let savedProduct;
@@ -168,11 +196,14 @@ const ProductFormPage = () => {
           <h2 className="text-sm font-semibold text-mojo-gray-800 mb-2">Inventory & Ordering</h2>
           <p className="text-xs text-mojo-gray-400">Prices are optional and never shown to buyers — they are agreed on WhatsApp.</p>
           <div className="grid sm:grid-cols-4 gap-4">
-            <Input id="pf-min" label="Min. cartons" type="number" min="1" name="minOrderCartons" value={form.minOrderCartons} onChange={handleChange} />
+            <Input id="pf-min" label="Min. cartons" type="number" min="1" name="minOrderCartons" value={form.minOrderCartons} onChange={handleChange} disabled={hasSizes} />
             <Input id="pf-price" label="Internal price (£)" type="number" step="0.01" name="price" value={form.price} onChange={handleChange} />
             <Input id="pf-sale" label="Internal sale price (£)" type="number" step="0.01" name="salePrice" value={form.salePrice} onChange={handleChange} />
-            <Input id="pf-stock" label="Stock (cartons)" type="number" name="stock" value={form.stock} onChange={handleChange} />
+            <Input id="pf-stock" label="Stock (cartons)" type="number" name="stock" value={form.stock} onChange={handleChange} disabled={hasSizes} />
           </div>
+          {hasSizes && (
+            <p className="text-xs text-mojo-gray-500">This product has sizes, so stock and minimum order are set for each size below. The stock shown here is the total.</p>
+          )}
           <div className="flex flex-wrap gap-6">
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" name="isOnSale" checked={form.isOnSale} onChange={handleChange} className="accent-mojo-red" />
@@ -210,6 +241,42 @@ const ProductFormPage = () => {
               <span className="text-sm text-mojo-gray-700">Featured</span>
             </label>
           </div>
+        </div>
+
+        {/* Sizes */}
+        <div className="bg-white rounded-xl border border-mojo-gray-100 p-6 space-y-4">
+          <div>
+            <h2 className="text-sm font-semibold text-mojo-gray-800">Sizes (optional)</h2>
+            <p className="mt-1 text-xs text-mojo-gray-400">
+              For a product sold in several sizes (for example Frutika Mango 250ml and 1000ml). Buyers see one product and pick the size.
+              Each size has its own SKU, pack, minimum order and stock. Leave empty for a product with a single size.
+            </p>
+          </div>
+
+          {variants.map((v, i) => (
+            <div key={v._id || i} className="rounded-lg border border-mojo-gray-200 p-4 space-y-3">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <Input id={`pf-v-label-${i}`} label="Size *" value={v.label} onChange={(e) => updateVariant(i, { label: e.target.value })} placeholder="250ml" maxLength={40} />
+                <Input id={`pf-v-sku-${i}`} label="SKU" value={v.sku} onChange={(e) => updateVariant(i, { sku: e.target.value })} placeholder="FRUT-MNG-250" />
+                <Input id={`pf-v-pack-${i}`} label="Pack" value={v.packSize} onChange={(e) => updateVariant(i, { packSize: e.target.value })} placeholder="24 x 250ml" />
+                <Input id={`pf-v-min-${i}`} label="Min. cartons" type="number" min="1" value={v.minOrderCartons} onChange={(e) => updateVariant(i, { minOrderCartons: e.target.value })} />
+                <Input id={`pf-v-stock-${i}`} label="Stock (cartons)" type="number" min="0" value={v.stock} onChange={(e) => updateVariant(i, { stock: e.target.value })} />
+              </div>
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={v.isActive} onChange={(e) => updateVariant(i, { isActive: e.target.checked })} className="accent-mojo-red" />
+                  <span className="text-sm text-mojo-gray-700">Available to buyers</span>
+                </label>
+                <button type="button" onClick={() => removeVariant(i)} className="inline-flex items-center gap-1 text-sm text-red-600 hover:underline">
+                  <Trash2 className="w-3.5 h-3.5" /> Remove size
+                </button>
+              </div>
+            </div>
+          ))}
+
+          <Button type="button" variant="outline" onClick={() => setVariants((prev) => [...prev, emptySize()])}>
+            <Plus className="w-4 h-4" /> Add a size
+          </Button>
         </div>
 
         {/* Images */}

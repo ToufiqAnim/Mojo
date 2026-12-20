@@ -4,6 +4,7 @@ const Product = require('../models/Product');
 const AppError = require('../utils/AppError');
 const escapeRegex = require('../utils/escapeRegex');
 const { notifyNewInquiry } = require('../services/inquiryAlert.service');
+const { mergeItems, buildLines } = require('../services/inquiryLines');
 
 const { previewTransition, stockAction, deliver, undeliver } = require('../services/inquiryStock.service');
 
@@ -27,41 +28,15 @@ exports.createInquiry = asyncHandler(async (req, res) => {
     throw AppError.badRequest('Add between 1 and 50 products to your inquiry');
   }
 
-  // Merge duplicate lines
-  const merged = new Map();
-  for (const item of items) {
-    const id = String(item?.product || '');
-    const cartons = Number(item?.cartons);
-    if (!/^[a-f\d]{24}$/i.test(id) || !Number.isInteger(cartons) || cartons < 1 || cartons > 100000) {
-      throw AppError.badRequest('Each product needs a valid id and a carton quantity of at least 1');
-    }
-    merged.set(id, (merged.get(id) || 0) + cartons);
-  }
+  // Add up repeats of the same product and size, then check every line against the products' stock and minimums
+  const merged = mergeItems(items);
+  const productIds = [...new Set(merged.map((m) => m.product))];
 
-  const products = await Product.find({
-    _id: { $in: [...merged.keys()] },
+  const found = await Product.find({
+    _id: { $in: productIds },
     isActive: true,
-  }).select('name sku packSize minOrderCartons stock isPreorder');
-  if (products.length !== merged.size) {
-    throw AppError.badRequest('One or more products are no longer available');
-  }
-
-  const lines = products.map((p) => {
-    const cartons = merged.get(String(p._id));
-    if (!p.isPreorder && cartons > p.stock) {
-      throw AppError.badRequest(
-        p.stock > 0
-          ? `Only ${p.stock} carton(s) of "${p.name}" are available`
-          : `"${p.name}" is out of stock`
-      );
-    }
-    if (p.minOrderCartons && cartons < p.minOrderCartons) {
-      throw AppError.badRequest(
-        `Minimum order for "${p.name}" is ${p.minOrderCartons} carton(s)`
-      );
-    }
-    return { product: p._id, name: p.name, sku: p.sku, packSize: p.packSize, cartons };
-  });
+  }).select('name sku packSize minOrderCartons stock isPreorder variants');
+  const lines = buildLines(merged, new Map(found.map((p) => [String(p._id), p])));
 
   const buyerData = {
     name: buyer.name || req.user?.name,

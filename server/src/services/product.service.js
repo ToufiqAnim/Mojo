@@ -4,6 +4,7 @@ const APIFeatures = require('../utils/apiFeatures');
 const createSlug = require('../utils/slugify');
 const cloudinary = require('../config/cloudinary');
 const { photosFirst } = require('../utils/homeProducts');
+const { normaliseVariants } = require('../utils/variants');
 
 const PUBLIC_FILTERS = [
   'category', 'isFeatured', 'isPreorder', 'isInStock', 'tags', 'packSize',
@@ -16,11 +17,19 @@ const ADMIN_SORTABLE = [...SORTABLE, 'price'];
 const SELECTABLE = [
   'name', 'slug', 'description', 'shortDescription', 'sku', 'minOrderCartons', 'images', 'category', 'stock', 'isInStock', 'isPreorder',
   'preorderMessage', 'preorderReleaseDate', 'packSize', 'tags',
-  'isFeatured', 'averageRating', 'reviewCount', 'weight',
+  'isFeatured', 'averageRating', 'reviewCount', 'weight', 'variants',
 ];
 
 // Fields an admin may never set directly through the API
 const PROTECTED_FIELDS = ['_id', 'slug', 'images', 'averageRating', 'reviewCount', 'createdAt', 'updatedAt', '__v'];
+// What buyers see: sizes that an admin switched off are not shown (the product's stock already leaves them out)
+const toPublic = (product) => {
+  const item = typeof product?.toJSON === 'function' ? product.toJSON() : { ...product };
+  if (Array.isArray(item.variants)) item.variants = item.variants.filter((v) => v.isActive !== false);
+  return item;
+};
+const toPublicList = (products) => products.map(toPublic);
+
 const stripProtected = (data) => {
   const clean = { ...data };
   PROTECTED_FIELDS.forEach((f) => delete clean[f]);
@@ -28,6 +37,25 @@ const stripProtected = (data) => {
 };
 
 class ProductService {
+  /** Clean the sizes an admin sent (throws a 400 with a clear message) and make sure no SKU is used twice in the shop. */
+  async prepareVariants(data, productId) {
+    if (data.variants === undefined) return;
+    const { variants, error } = normaliseVariants(data.variants);
+    if (error) throw AppError.badRequest(error);
+    data.variants = variants;
+
+    const skus = variants.map((v) => v.sku).filter(Boolean);
+    if (!skus.length) return;
+    const clash = await Product.findOne({
+      ...(productId ? { _id: { $ne: productId } } : {}),
+      $or: [{ sku: { $in: skus } }, { 'variants.sku': { $in: skus } }],
+    }).select('name sku variants.sku');
+    if (clash) {
+      const used = skus.find((k) => clash.sku === k || clash.variants.some((v) => v.sku === k));
+      throw AppError.badRequest(`The SKU "${used}" is already used by "${clash.name}"`);
+    }
+  }
+
   async getProducts(queryStr) {
     // Count total matching documents for pagination metadata
     const countQuery = Product.find({ isActive: true });
@@ -35,7 +63,7 @@ class ProductService {
       filterableFields: PUBLIC_FILTERS,
     })
       .filter()
-      .search(['name', 'description', 'tags']);
+      .search(['name', 'description', 'tags', 'variants.label']);
     const total = await countFeatures.query.countDocuments();
 
     // Fetch paginated results
@@ -50,12 +78,12 @@ class ProductService {
       }
     )
       .filter()
-      .search(['name', 'description', 'tags'])
+      .search(['name', 'description', 'tags', 'variants.label'])
       .sort()
       .limitFields()
       .paginate();
 
-    const products = await features.query;
+    const products = toPublicList(await features.query);
 
     return {
       products,
@@ -73,7 +101,7 @@ class ProductService {
       .select(HIDE_PRICES)
       .populate('category', 'name slug');
     if (!product) throw AppError.notFound('Product');
-    return product;
+    return toPublic(product);
   }
 
   async getProductById(id) {
@@ -83,11 +111,12 @@ class ProductService {
   }
 
   async getFeaturedProducts(limit = 8) {
-    return Product.find({ isActive: true, isFeatured: true })
+    const featured = await Product.find({ isActive: true, isFeatured: true })
       .select(HIDE_PRICES)
       .populate('category', 'name slug')
       .sort('-createdAt')
       .limit(limit);
+    return toPublicList(featured);
   }
 
   /** The products for the home page grid in one query: featured first, then newest; photos before no-photo products. */
@@ -97,14 +126,14 @@ class ProductService {
       .populate('category', 'name slug')
       .sort({ isFeatured: -1, createdAt: -1 })
       .limit(Math.max(limit, 40));
-    return photosFirst(candidates, limit);
+    return toPublicList(photosFirst(candidates, limit));
   }
 
   async getRelatedProducts(productId, limit = 4) {
     const product = await Product.findById(productId);
     if (!product) throw AppError.notFound('Product');
 
-    return Product.find({
+    const related = await Product.find({
       _id: { $ne: productId },
       category: product.category,
       isActive: true,
@@ -112,10 +141,12 @@ class ProductService {
       .select(HIDE_PRICES)
       .populate('category', 'name slug')
       .limit(limit);
+    return toPublicList(related);
   }
 
   async createProduct(rawData) {
     const data = stripProtected(rawData);
+    await this.prepareVariants(data);
     data.slug = createSlug(data.name);
 
     // Ensure slug uniqueness
@@ -129,6 +160,7 @@ class ProductService {
 
   async updateProduct(id, rawData) {
     const data = stripProtected(rawData);
+    await this.prepareVariants(data, id);
     if (data.name) {
       data.slug = createSlug(data.name);
       const existing = await Product.findOne({
@@ -194,7 +226,7 @@ class ProductService {
       filterableFields: ADMIN_FILTERS,
     })
       .filter()
-      .search(['name', 'sku']);
+      .search(['name', 'sku', 'variants.sku']);
     const total = await countFeatures.query.countDocuments();
 
     const features = new APIFeatures(
@@ -203,7 +235,7 @@ class ProductService {
       { filterableFields: ADMIN_FILTERS, sortableFields: ADMIN_SORTABLE }
     )
       .filter()
-      .search(['name', 'sku'])
+      .search(['name', 'sku', 'variants.sku'])
       .sort()
       .paginate();
 

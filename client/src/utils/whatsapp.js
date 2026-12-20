@@ -33,7 +33,7 @@ export const submitInquiry = async ({ items, buyer, notes, whatsappNumber, siteN
   }
 
   const res = await inquiryApi.create({
-    items: items.map((i) => ({ product: i.product._id, cartons: i.cartons })),
+    items: items.map((i) => ({ product: i.product._id, ...(i.product.variantId ? { variant: i.product.variantId } : {}), cartons: i.cartons })),
     buyer,
     notes,
   });
