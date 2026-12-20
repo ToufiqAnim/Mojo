@@ -108,8 +108,8 @@ const HomePage = () => {
                 heroVideo.saveData
                   ? "none"
                   : heroVideo.isPhone
-                    ? "metadata"
-                    : "auto"
+                  ? "metadata"
+                  : "auto"
               }
               poster="/videos/mojo-hero-poster.webp"
               className="
@@ -368,13 +368,34 @@ const HomePage = () => {
           </div>
           <div className="flex justify-center items-end gap-2 sm:gap-5 lg:gap-8">
             {[
-              { src: "/images/product-naga.webp", alt: "Mojo Naga with a burger", rotate: -8, y: 20, scale: 0.9, z: 1 },
-              { src: "/images/product-zero.webp", alt: "Mojo can: fit is on", rotate: 0, y: 0, scale: 1.1, z: 5 },
-              { src: "/images/product-classic.webp", alt: "Mojo can with a red splash", rotate: 8, y: 20, scale: 0.9, z: 1 },
+              {
+                src: "/images/product-mojito.webp",
+                alt: "Clemon Mojito carbonated drink can with lime and mint",
+                rotate: -8,
+                y: 20,
+                scale: 0.9,
+                z: 1,
+              },
+              {
+                src: "/images/product-zero.webp",
+                alt: "Mojo can: fit is on",
+                rotate: 0,
+                y: 0,
+                scale: 1.1,
+                z: 5,
+              },
+              {
+                src: "/images/product-apple.webp",
+                alt: "Speed green apple carbonated drink can",
+                rotate: 8,
+                y: 20,
+                scale: 0.9,
+                z: 1,
+              },
             ].map((card) => (
               <motion.div
                 key={card.src}
-                className="w-1/3 max-w-[180px] sm:max-w-[240px] lg:max-w-[310px] relative group"
+                className="w-1/3 max-w-45 sm:max-w-60 lg:max-w-77.5 relative group"
                 style={{ zIndex: card.z }}
                 initial={{ rotate: card.rotate, y: card.y, scale: card.scale }}
                 animate={{ rotate: card.rotate, y: card.y, scale: card.scale }}
@@ -387,7 +408,7 @@ const HomePage = () => {
                 }}
               >
                 <Link to={drinksLink} className="block">
-                  <div className="h-[190px] sm:h-[260px] lg:h-[340px] flex items-end justify-center">
+                  <div className="h-47.5 sm:h-65 lg:h-85 flex items-end justify-center">
                     <img
                       src={card.src}
                       alt={card.alt}
@@ -457,67 +478,67 @@ const HomePage = () => {
 
       {/* How it works. Hidden for now: set SHOW_HOW_IT_WORKS to true (top of this file) to show it again */}
       {SHOW_HOW_IT_WORKS && (
-      <section
-        id="how-it-works"
-        className="scroll-mt-24 bg-white py-14 sm:py-20"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
-            <p className="text-xs font-bold uppercase tracking-[0.19em] text-mojo-red">
-              Working with us
-            </p>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-display font-bold text-mojo-gray-900">
-              A straightforward wholesale inquiry.
-            </h2>
-            <p className="mt-3 text-mojo-gray-600">
-              Tell us about your business and the products you want. We agree
-              the price and delivery with you directly.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {[
-              {
-                icon: Search,
-                title: "Explore Products",
-                desc: "Browse the range and choose the cartons that suit your business.",
-              },
-              {
-                icon: ClipboardList,
-                title: "Send an Inquiry",
-                desc: "Add products to your inquiry list and tell us your details.",
-              },
-              {
-                icon: MessageCircle,
-                title: "Discuss Details",
-                desc: "We follow up on WhatsApp about availability, price and requirements.",
-              },
-              {
-                icon: Truck,
-                title: "Coordinate Supply",
-                desc: "Once agreed, we confirm the order and arrange delivery with you.",
-              },
-            ].map((step, i) => (
-              <div
-                key={step.title}
-                className="rounded-xl border border-mojo-gray-100 bg-mojo-gray-50 p-6"
-              >
-                <div className="flex items-center justify-between mb-5">
-                  <div className="w-11 h-11 rounded-lg bg-white border border-mojo-gray-200 flex items-center justify-center">
-                    <step.icon className="w-5 h-5 text-mojo-gray-700" />
+        <section
+          id="how-it-works"
+          className="scroll-mt-24 bg-white py-14 sm:py-20"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl mb-10">
+              <p className="text-xs font-bold uppercase tracking-[0.19em] text-mojo-red">
+                Working with us
+              </p>
+              <h2 className="mt-2 text-3xl sm:text-4xl font-display font-bold text-mojo-gray-900">
+                A straightforward wholesale inquiry.
+              </h2>
+              <p className="mt-3 text-mojo-gray-600">
+                Tell us about your business and the products you want. We agree
+                the price and delivery with you directly.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {[
+                {
+                  icon: Search,
+                  title: "Explore Products",
+                  desc: "Browse the range and choose the cartons that suit your business.",
+                },
+                {
+                  icon: ClipboardList,
+                  title: "Send an Inquiry",
+                  desc: "Add products to your inquiry list and tell us your details.",
+                },
+                {
+                  icon: MessageCircle,
+                  title: "Discuss Details",
+                  desc: "We follow up on WhatsApp about availability, price and requirements.",
+                },
+                {
+                  icon: Truck,
+                  title: "Coordinate Supply",
+                  desc: "Once agreed, we confirm the order and arrange delivery with you.",
+                },
+              ].map((step, i) => (
+                <div
+                  key={step.title}
+                  className="rounded-xl border border-mojo-gray-100 bg-mojo-gray-50 p-6"
+                >
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="w-11 h-11 rounded-lg bg-white border border-mojo-gray-200 flex items-center justify-center">
+                      <step.icon className="w-5 h-5 text-mojo-gray-700" />
+                    </div>
+                    <span className="text-sm font-bold text-mojo-gray-300">
+                      0{i + 1}
+                    </span>
                   </div>
-                  <span className="text-sm font-bold text-mojo-gray-300">
-                    0{i + 1}
-                  </span>
+                  <h3 className="text-lg font-semibold text-mojo-gray-900">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-mojo-gray-600">{step.desc}</p>
                 </div>
-                <h3 className="text-lg font-semibold text-mojo-gray-900">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm text-mojo-gray-600">{step.desc}</p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
       )}
 
       {/* CTA Section */}

@@ -71,60 +71,66 @@ const Footer = () => {
               <Logo variant="light" />
             </Link>
             <p className="text-sm text-white/60 leading-relaxed mb-4 max-w-xs">
-              {SITE_NAME}. Wholesale cartons of Mojo soft drinks, snacks and
-              groceries.
+              {SITE_NAME}
+              <br />
+              <span className="max-sm:whitespace-nowrap max-sm:text-[clamp(0.6rem,3.1vw,0.875rem)]">
+                YOUR GLOBAL CONNECTION TO CANADIAN MARKETS
+              </span>
             </p>
           </div>
 
           {/* Quick Links + Legal: side by side on phones, separate grid columns from tablet up (sm:contents) */}
           <div className="flex gap-6 sm:contents">
-          {/* Quick Links */}
-          <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-white/80 mb-4">
-              Quick Links
-            </h4>
-            <ul className="space-y-2.5">
-              {[
-                { label: "Products", path: "/shop" },
-                { label: "Inquiry List", path: "/inquiry" },
-                { label: "About Us", path: "/about-us" },
-                { label: "My Inquiries", path: "/account/inquiries" },
-                { label: "My Account", path: "/account/profile" },
-              ].map((link) => (
-                <li key={link.path}>
-                  <Link
-                    to={link.path}
-                    className="text-sm text-white/50 hover:text-mojo-gold transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+            {/* Quick Links */}
+            <div className="flex-1 min-w-0">
+              <h4 className="text-sm font-semibold uppercase tracking-wider text-white/80 mb-4">
+                Quick Links
+              </h4>
+              <ul className="space-y-2.5">
+                {[
+                  { label: "Products", path: "/shop" },
+                  { label: "Inquiry List", path: "/inquiry" },
+                  { label: "About Us", path: "/about-us" },
+                  { label: "My Inquiries", path: "/account/inquiries" },
+                  { label: "My Account", path: "/account/profile" },
+                ].map((link) => (
+                  <li key={link.path}>
+                    <Link
+                      to={link.path}
+                      className="text-sm text-white/50 hover:text-mojo-gold transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          {/* Legal */}
-          <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-white/80 mb-4">
-              Legal
-            </h4>
-            <ul className="space-y-2.5">
-              {[
-                { label: "Privacy Policy", path: "/privacy-policy" },
-                { label: "Terms & Conditions", path: "/terms-and-conditions" },
-                { label: "Refund & Returns", path: "/refund-returns" },
-              ].map((link) => (
-                <li key={link.path}>
-                  <Link
-                    to={link.path}
-                    className="text-sm text-white/50 hover:text-mojo-gold transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+            {/* Legal */}
+            <div className="flex-1 min-w-0">
+              <h4 className="text-sm font-semibold uppercase tracking-wider text-white/80 mb-4">
+                Legal
+              </h4>
+              <ul className="space-y-2.5">
+                {[
+                  { label: "Privacy Policy", path: "/privacy-policy" },
+                  {
+                    label: "Terms & Conditions",
+                    path: "/terms-and-conditions",
+                  },
+                  { label: "Refund & Returns", path: "/refund-returns" },
+                ].map((link) => (
+                  <li key={link.path}>
+                    <Link
+                      to={link.path}
+                      className="text-sm text-white/50 hover:text-mojo-gold transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           {/* Contact */}

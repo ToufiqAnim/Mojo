@@ -1,8 +1,8 @@
 // The five main menu items, shared by the top menu and the phone menu (same as the client's HTML prototype).
 const ALL_LINKS = [
   { label: 'Home', path: '/' },
-  { label: 'About Us', path: '/about-us' },
   { label: 'Our Products', path: '/shop' },
+  { label: 'About Us', path: '/about-us' },
   { label: 'How It Works', path: '/', hash: '#how-it-works', hidden: true },
   { label: 'Wholesale Inquiries', path: '/inquiry', hidden: true },
 ];

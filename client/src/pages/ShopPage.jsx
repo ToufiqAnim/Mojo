@@ -81,7 +81,7 @@ const ShopPage = () => {
         <Breadcrumb items={[{ label: 'Products' }]} />
 
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-4 sm:mb-8">
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-mojo-gray-900 mb-2">
             Our Products
           </h1>
@@ -91,7 +91,7 @@ const ShopPage = () => {
         </div>
 
         {/* Filters Bar */}
-        <div className="flex flex-col sm:flex-row gap-4 mb-8 p-4 bg-mojo-gray-50 rounded-xl">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-4 sm:mb-8 sm:p-4 sm:bg-mojo-gray-50 sm:rounded-xl">
           {/* Search */}
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mojo-gray-400" />
@@ -151,7 +151,7 @@ const ShopPage = () => {
           />
         ) : (
           <>
-            <p className="text-sm text-mojo-gray-500 mb-6">
+            <p className="text-sm text-mojo-gray-500 mb-4 sm:mb-6">
               Showing {products.length} of {pagination.total} products
             </p>
             <ProductGrid products={products} />

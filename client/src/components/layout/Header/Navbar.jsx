@@ -45,7 +45,7 @@ const Navbar = () => {
       <TopBar />
       <header
         className={cn(
-          "sticky top-0 z-30 bg-white transition-shadow duration-300",
+          "sticky top-0 z-30 bg-white border border-[#ff5a5a]/35 sm:border-0 transition-shadow duration-300",
           scrolled && "shadow-lg shadow-black/5"
         )}
       >
@@ -76,12 +76,12 @@ const Navbar = () => {
                   key={link.label}
                   to={navTarget(link)}
                   className={cn(
-                    // Hover: the item lifts slightly and a gold line (the logo colour) slides in from the left
+                    // Hover: the item lifts slightly, turns red and a red line slides in from the left
                     "relative px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 hover:-translate-y-0.5",
-                    "after:absolute after:left-3 after:right-3 after:bottom-1 after:h-0.5 after:origin-left after:rounded-full after:bg-[#b99a62] after:transition-transform after:duration-300 hover:after:scale-x-100",
+                    "after:absolute after:left-3 after:right-3 after:bottom-1 after:h-0.5 after:origin-left after:rounded-full after:bg-mojo-red after:transition-transform after:duration-300 hover:after:scale-x-100",
                     isNavActive(link, location)
                       ? "bg-mojo-gray-100 text-mojo-gray-900 after:scale-x-100"
-                      : "text-mojo-gray-700 hover:bg-mojo-gray-100 hover:text-mojo-gray-900 after:scale-x-0"
+                      : "text-mojo-gray-700 hover:bg-mojo-gray-100 hover:text-mojo-red after:scale-x-0"
                   )}
                 >
                   {link.label}
