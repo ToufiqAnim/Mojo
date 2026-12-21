@@ -1,0 +1,16 @@
+# Tells search engines which pages to look at.
+User-agent: *
+Allow: /
+
+# Pages for logged-in people and the admin area: nothing for search to show
+Disallow: /admin
+Disallow: /account
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /unsubscribe
+Disallow: /inquiry
+
+# WHEN THE DOMAIN IS CONNECTED and a sitemap exists, add its full address here, for example:
+# Sitemap: https://www.yourdomain.com/sitemap.xml

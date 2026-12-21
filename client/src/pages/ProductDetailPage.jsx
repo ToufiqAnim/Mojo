@@ -216,14 +216,18 @@ const ProductDetailPage = () => {
                         type="button"
                         role="radio"
                         aria-checked={selected}
+                        // A size that is out of stock cannot be chosen (unless it is already the shown one, when every size is out)
+                        disabled={out && !selected}
                         onClick={() => chooseVariant(v)}
                         className={`rounded-xl border px-3.5 py-3 text-left transition-colors ${
                           selected
                             ? 'border-mojo-gray-900 bg-mojo-gray-900 text-white'
-                            : 'border-mojo-gray-200 bg-white text-mojo-gray-800 hover:border-mojo-gray-400'
+                            : out
+                              ? 'cursor-not-allowed border-mojo-gray-200 bg-mojo-gray-100 text-mojo-gray-400 opacity-70'
+                              : 'border-mojo-gray-200 bg-white text-mojo-gray-800 hover:border-mojo-gray-400'
                         }`}
                       >
-                        <span className={`block text-sm font-bold ${out && !selected ? 'text-mojo-gray-400' : ''}`}>{v.label}</span>
+                        <span className="block text-sm font-bold">{v.label}</span>
                         <span className={`mt-0.5 block text-xs ${selected ? 'text-white/70' : 'text-mojo-gray-400'}`}>
                           {[v.packSize, `MOQ ${v.minOrderCartons || 1} ctn`, out ? 'Out of stock' : null].filter(Boolean).join(' · ')}
                         </span>

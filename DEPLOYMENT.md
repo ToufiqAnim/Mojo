@@ -119,6 +119,8 @@ Steps:
 
 ## 8. Launch day
 - [ ] DNS + HTTPS certificates active for both domains.
+- [ ] Search and sharing, with the final domain: in `client/index.html` change the three `https://mojo.toufiqanim1.workers.dev` addresses (og:url, og:image, twitter:image) to the real domain, and add the sitemap address to `client/public/robots.txt` once a sitemap exists.
+- [ ] Visitor statistics: add the site in Cloudflare > Analytics & Logs > Web Analytics, and set the token as `VITE_CF_BEACON_TOKEN` in the frontend's build variables, then redeploy.
 - [ ] Final smoke test of section 6 on production (use a throwaway customer account, then delete it).
 - [ ] Set up uptime monitoring on `/api/health` and the homepage.
 - [ ] Document where secrets live and who can access hosting, database, Cloudinary, email and domain accounts.
