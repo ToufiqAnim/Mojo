@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import { productApi } from '@/api/productApi';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useSlowHint } from '@/hooks/useSlowHint';
 import { PRODUCT_PLACEHOLDER } from '@/utils/placeholder';
 
 const COUNT = 8;
@@ -26,6 +27,7 @@ const loopDistance = (i, p, n) => {
 const ProductCarousel = () => {
   const { data: products, loading } = useAsyncData(loadProducts, []);
   const navigate = useNavigate();
+  const slow = useSlowHint(loading);
 
   const stageRef = useRef(null);
   const cardRefs = useRef([]);
@@ -140,13 +142,29 @@ const ProductCarousel = () => {
 
   if (!loading && n === 0) return null;
   if (loading) {
+    // Shimmering placeholder cards in the shape of the carousel, so it is clear something is coming
     return (
-      <div
-        role="status"
-        className="flex h-[300px] items-center justify-center gap-2 text-sm font-medium text-white/60"
-      >
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-        Loading
+      <div role="status" aria-live="polite" className="relative pb-4">
+        <div className="text-center">
+          <span className="text-[0.72rem] font-bold uppercase tracking-[0.22em] text-[#ff5a5a]">Our products</span>
+          <h3 className="mt-2 text-xl sm:text-2xl font-display font-bold text-white">Swipe through the lineup</h3>
+        </div>
+        <div className="mt-4 flex h-[250px] items-center justify-center gap-3 overflow-hidden sm:h-[300px]" aria-hidden="true">
+          {[0.55, 0.75, 1, 0.75, 0.55].map((scale, i) => (
+            <div
+              key={i}
+              style={{ transform: `scale(${scale})`, opacity: 0.35 + scale * 0.65 }}
+              className="skeleton skeleton-dark aspect-[4/5] w-[110px] shrink-0 rounded-2xl border border-white/10 sm:w-[150px]"
+            />
+          ))}
+        </div>
+        <p className="flex items-center justify-center gap-2 text-sm font-medium text-white/70">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          Loading products
+        </p>
+        {slow && (
+          <p className="mt-2 text-center text-xs text-white/45">The server is starting up. This can take up to a minute the first time.</p>
+        )}
       </div>
     );
   }

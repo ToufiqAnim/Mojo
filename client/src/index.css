@@ -267,3 +267,19 @@
 .prose a:hover {
   color: var(--color-mojo-red-dark);
 }
+
+/* Placeholder shimmer shown while products load (stands still for people who prefer less motion) */
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton {
+  background-image: linear-gradient(90deg, var(--sk-a) 25%, var(--sk-b) 50%, var(--sk-a) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.skeleton-light { --sk-a: #e8e6e1; --sk-b: #faf9f6; }
+.skeleton-dark { --sk-a: rgba(255, 255, 255, 0.09); --sk-b: rgba(255, 255, 255, 0.26); }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

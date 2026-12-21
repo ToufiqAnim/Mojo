@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { productApi } from '@/api/productApi';
+import { Loader2 } from 'lucide-react';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useSlowHint } from '@/hooks/useSlowHint';
 import ProductGrid from '@/components/product/ProductGrid';
 import Button from '@/components/common/Button';
 
@@ -17,12 +19,12 @@ const loadHomeProducts = () =>
 const SkeletonGrid = () => (
   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6" aria-hidden="true">
     {Array.from({ length: COUNT }, (_, i) => (
-      <div key={i} className="rounded-2xl border border-mojo-gray-100 overflow-hidden animate-pulse">
-        <div className="aspect-square bg-mojo-gray-100" />
+      <div key={i} className="rounded-2xl border border-mojo-gray-200 overflow-hidden">
+        <div className="skeleton skeleton-light aspect-square" />
         <div className="space-y-2 p-4">
-          <div className="h-3 w-1/3 rounded bg-mojo-gray-100" />
-          <div className="h-4 w-4/5 rounded bg-mojo-gray-100" />
-          <div className="h-10 rounded-xl bg-mojo-gray-100" />
+          <div className="skeleton skeleton-light h-3 w-1/3 rounded" />
+          <div className="skeleton skeleton-light h-4 w-4/5 rounded" />
+          <div className="skeleton skeleton-light h-10 rounded-xl" />
         </div>
       </div>
     ))}
@@ -32,6 +34,7 @@ const SkeletonGrid = () => (
 /** "Our products" — real product cards on the home page, with a link to the full shop. */
 const FeaturedProducts = () => {
   const { data: products, loading } = useAsyncData(loadHomeProducts, []);
+  const slow = useSlowHint(loading);
 
   if (!loading && (!products || products.length === 0)) return null;
 
@@ -48,7 +51,20 @@ const FeaturedProducts = () => {
           </Link>
         </div>
 
-        {loading ? <SkeletonGrid /> : <ProductGrid products={products} />}
+        {loading ? (
+          <div role="status" aria-live="polite">
+            <SkeletonGrid />
+            <p className="mt-6 flex items-center justify-center gap-2 text-sm font-medium text-mojo-gray-500">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Loading products
+            </p>
+            {slow && (
+              <p className="mt-2 text-center text-xs text-mojo-gray-400">The server is starting up. This can take up to a minute the first time.</p>
+            )}
+          </div>
+        ) : (
+          <ProductGrid products={products} />
+        )}
 
         <div className="mt-10 text-center">
           <Link to="/shop">
